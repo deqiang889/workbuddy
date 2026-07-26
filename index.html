@@ -8,1723 +8,466 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<title>WorkBuddy 工作台</title>
+<title>饮食计算器</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
-  --text-primary:#111;--text-secondary:#555;--text-tertiary:#888;--text-quaternary:#aaa;
-  --surface:#fff;--surface-muted:#f5f5f5;--border:#e5e5e5;--border-light:#f0f0f0;
-  --positive:#059669;--positive-bg:#d1fae5;--warning:#b45309;--warning-bg:#fef3c7;
-  --danger:#dc2626;--danger-bg:#fee2e2;--accent:#2563eb;--accent-bg:#dbeafe;
-  --chart-1:#3b82f6;--chart-2:#ef4444;--chart-3:#10b981;--chart-4:#8b5cf6;--chart-5:#6b7280;
-  --t-fast:150ms;--ease-out:cubic-bezier(0,0,.2,1);
+  --bg:#0f0f0f;--card:#1a1a1a;--card2:#222;--text:#f5f5f5;--text2:#aaa;--text3:#666;
+  --accent:#34d399;--accent2:#10b981;--warn:#fbbf24;--danger:#f87171;
+  --border:#2a2a2a;--border2:#333;
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --text-primary:#f5f5f5;--text-secondary:#aaa;--text-tertiary:#888;--text-quaternary:#666;
-    --surface:#1a1a1a;--surface-muted:#262626;--border:#333;--border-light:#2a2a2a;
-    --positive:#34d399;--positive-bg:rgba(52,211,153,.15);--warning:#fbbf24;--warning-bg:rgba(251,191,36,.15);
-    --danger:#f87171;--danger-bg:rgba(248,113,113,.15);--accent:#60a5fa;--accent-bg:rgba(96,165,250,.15);
-    --chart-1:#60a5fa;--chart-2:#f87171;--chart-3:#34d399;--chart-4:#a78bfa;--chart-5:#9ca3af;
-  }
-}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--text-primary);background:var(--surface);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
-.wb-wrap{max-width:480px;margin:0 auto;padding-bottom:90px;position:relative;min-height:100vh}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
+.app{max-width:480px;margin:0 auto;padding:16px;padding-bottom:100px}
 
 /* Header */
-.wb-header{position:sticky;top:0;z-index:50;padding:16px 16px 8px;background:var(--surface);backdrop-filter:blur(12px)}
-.wb-header-row{display:flex;align-items:center;justify-content:space-between}
-.wb-title{font-size:20px;font-weight:600;letter-spacing:.3px}
-.wb-clock{font-size:13px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
-
-/* Panels */
-.wb-panel{display:none;padding:12px 16px;animation:fadeIn .25s var(--ease-out)}
-.wb-panel.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.header h1{font-size:22px;font-weight:700}
+.header .subtitle{font-size:12px;color:var(--text3);margin-top:2px}
+.btn-icon{width:36px;height:36px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:18px;cursor:pointer}
 
 /* Cards */
-.wb-card{border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;background:var(--surface)}
-.wb-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.wb-card-title{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
-.wb-card-badge{font-size:11px;padding:3px 10px;border-radius:8px;font-weight:600}
-.wb-card-badge.ok{background:var(--positive-bg);color:var(--positive)}
-.wb-card-badge.warn{background:var(--warning-bg);color:var(--warning)}
-.wb-card-badge.info{background:var(--accent-bg);color:var(--accent)}
-.wb-card-badge.neu{background:var(--surface-muted);color:var(--text-tertiary)}
-.wb-card-badge.hot{background:var(--danger-bg);color:var(--danger)}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid var(--border)}
+.card-title{font-size:13px;color:var(--text2);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px}
 
-/* Lists */
-.wb-list{list-style:none}
-.wb-list li{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border-light);font-size:14px;min-height:48px}
-.wb-list li:last-child{border-bottom:none}
-.wb-list-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
-.wb-list-left>div{min-width:0}
-.wb-list-meta{font-size:12px;color:var(--text-quaternary);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wb-check{width:22px;height:22px;border:2px solid var(--border);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all var(--t-fast);flex-shrink:0}
-.wb-check.done{background:var(--text-primary);border-color:var(--text-primary)}
-.wb-check.done::after{content:"";width:5px;height:9px;border:solid var(--surface);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+/* Stats Ring */
+.ring-wrap{display:flex;align-items:center;justify-content:center;padding:16px 0}
+.ring{position:relative;width:180px;height:180px}
+.ring svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--card2);stroke-width:12}
+.ring-fill{fill:none;stroke:var(--accent);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset 0.6s ease}
+.ring-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.ring-num{font-size:36px;font-weight:700;line-height:1}
+.ring-label{font-size:12px;color:var(--text2);margin-top:4px}
+.ring-remain{font-size:14px;color:var(--accent);margin-top:2px}
 
-/* Progress */
-.wb-progress-bar{height:6px;background:var(--surface-muted);border-radius:3px;overflow:hidden}
-.wb-progress-fill{height:100%;border-radius:3px;background:var(--text-primary);transition:width .6s var(--ease-out)}
-.wb-progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text-tertiary);margin-top:4px}
+/* Stats Row */
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-item{background:var(--card);border-radius:12px;padding:14px 10px;text-align:center;border:1px solid var(--border)}
+.stat-value{font-size:20px;font-weight:700}
+.stat-label{font-size:11px;color:var(--text2);margin-top:4px}
+.stat-item.pos .stat-value{color:var(--accent)}
+.stat-item.warn .stat-value{color:var(--warn)}
+.stat-item.danger .stat-value{color:var(--danger)}
 
-/* Macro */
-.wb-macro{display:flex;justify-content:space-around;margin-top:12px}
-.wb-macro-item{text-align:center}
-.wb-macro-val{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
-.wb-macro-label{font-size:11px;color:var(--text-quaternary);margin-top:2px}
+/* Food List */
+.food-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.food-item:last-child{border-bottom:none}
+.food-name{font-size:15px}
+.food-cal{font-size:15px;font-weight:600;color:var(--warn)}
+.food-time{font-size:11px;color:var(--text3);margin-top:2px}
+.food-delete{width:28px;height:28px;border-radius:8px;background:transparent;border:none;color:var(--text3);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.food-delete:active{background:rgba(248,113,113,0.15);color:var(--danger)}
+.empty-state{text-align:center;padding:30px 0;color:var(--text3);font-size:14px}
 
-/* News */
-.wb-news-item{padding:14px 0;border-bottom:1px solid var(--border-light)}
-.wb-news-item:last-child{border-bottom:none}
-.wb-news-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:4px;margin-right:6px;font-weight:600}
-.wb-news-tag.stock{background:var(--danger-bg);color:var(--danger)}
-.wb-news-tag.tech{background:var(--accent-bg);color:var(--accent)}
-.wb-news-tag.ecom{background:var(--positive-bg);color:var(--positive)}
-.wb-news-tag.video{background:rgba(139,92,246,.12);color:var(--chart-4)}
-.wb-news-tag.policy{background:rgba(107,114,128,.12);color:var(--chart-5)}
-.wb-news-title{font-size:15px;font-weight:600;line-height:1.5;margin-top:6px}
-.wb-news-summary{font-size:13px;color:var(--text-secondary);line-height:1.6;margin-top:6px}
-.wb-news-footer{display:flex;gap:12px;margin-top:8px;font-size:12px;color:var(--text-quaternary);flex-wrap:wrap}
+/* Input Area */
+.input-wrap{display:flex;gap:8px;margin-top:12px}
+.input-wrap input{flex:1;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-size:15px;outline:none}
+.input-wrap input::placeholder{color:var(--text3)}
+.input-wrap input:focus{border-color:var(--accent)}
+.input-wrap .input-cal{width:90px;text-align:center}
+.btn-primary{background:var(--accent);color:#000;border:none;border-radius:12px;padding:12px 20px;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn-primary:active{opacity:0.85}
 
-/* Cron */
-.wb-cron-row{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;border:1px solid var(--border);margin-bottom:10px}
-.wb-cron-time{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;min-width:44px;color:var(--text-tertiary)}
-.wb-cron-body{flex:1;min-width:0}
-.wb-cron-name{font-size:14px;font-weight:600}
-.wb-cron-desc{font-size:12px;color:var(--text-tertiary);margin-top:3px;line-height:1.4}
-.wb-toggle{width:48px;height:26px;border-radius:13px;background:var(--text-quaternary);position:relative;cursor:pointer;transition:background var(--t-fast);flex-shrink:0}
-.wb-toggle::after{content:"";position:absolute;width:22px;height:22px;background:var(--surface);border-radius:50%;top:2px;left:2px;transition:transform var(--t-fast) var(--ease-out);box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.wb-toggle.on{background:var(--text-primary)}
-.wb-toggle.on::after{transform:translateX(22px)}
+/* Modal Overlay */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.overlay.show{display:flex}
+.modal{background:var(--card);border-radius:20px;width:100%;max-width:360px;max-height:90vh;overflow-y:auto;border:1px solid var(--border2)}
+.modal-header{padding:20px 20px 0;font-size:18px;font-weight:700}
+.modal-body{padding:16px 20px}
+.modal-footer{padding:0 20px 20px;display:flex;gap:10px}
+.modal-footer button{flex:1;padding:12px;border-radius:12px;font-size:15px;font-weight:600;border:none;cursor:pointer}
+.btn-cancel{background:var(--card2);color:var(--text)}
+.btn-confirm{background:var(--accent);color:#000}
 
-/* Buttons */
-.wb-btn{padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:14px;cursor:pointer;transition:all var(--t-fast);color:var(--text-primary);font-weight:500;touch-action:manipulation}
-.wb-btn:active{transform:scale(.96);opacity:.9}
-.wb-btn-primary{background:var(--text-primary);color:var(--surface);border-color:var(--text-primary)}
-.wb-btn-sm{padding:6px 12px;font-size:12px;border-radius:8px}
-.wb-btn-block{width:100%;text-align:center;margin-top:8px}
-.wb-btn-refresh{padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:12px;cursor:pointer;color:var(--text-secondary);display:flex;align-items:center;gap:4px}
-.wb-btn-refresh svg{width:14px;height:14px}
+/* Form Fields */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:13px;color:var(--text2);margin-bottom:6px}
+.form-input{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-size:15px;outline:none}
+.form-input:focus{border-color:var(--accent)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.radio-group{display:flex;gap:8px}
+.radio-btn{flex:1;padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--border);text-align:center;cursor:pointer;font-size:14px;color:var(--text2)}
+.radio-btn.active{background:rgba(52,211,153,0.12);border-color:var(--accent);color:var(--accent);font-weight:600}
 
-/* Bottom nav */
-.wb-bnav{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;justify-content:space-around;align-items:center;padding:8px 0 max(12px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border);max-width:480px;margin:0 auto;left:50%;transform:translateX(-50%)}
-.wb-bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;background:none;border:none;cursor:pointer;color:var(--text-quaternary);transition:color var(--t-fast);touch-action:manipulation}
-.wb-bnav-item.active{color:var(--text-primary)}
-.wb-bnav-item svg{width:22px;height:22px}
-.wb-bnav-item span{font-size:10px;font-weight:500}
+/* Setup Screen */
+.setup-screen{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center}
+.setup-screen .logo{font-size:48px;margin-bottom:16px}
+.setup-screen h2{font-size:24px;margin-bottom:8px}
+.setup-screen p{color:var(--text2);margin-bottom:32px;font-size:14px}
+.setup-form{width:100%;max-width:360px;text-align:left}
+.setup-form .btn-primary{width:100%;margin-top:8px;padding:14px}
 
-/* Icon */
-.wb-icon{width:18px;height:18px;display:inline-block;vertical-align:middle;flex-shrink:0}
+/* Confirm dialog */
+.confirm-box{background:var(--card);border-radius:16px;padding:20px;max-width:320px;text-align:center;border:1px solid var(--border2)}
+.confirm-box p{margin-bottom:16px;line-height:1.6;color:var(--text2);font-size:14px}
+.confirm-box .confirm-btns{display:flex;gap:10px}
+.confirm-box button{flex:1;padding:12px;border-radius:12px;font-size:15px;font-weight:600;border:none;cursor:pointer}
 
-/* Stat grid */
-.wb-statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.wb-statcell{text-align:center;padding:16px 8px;border-radius:12px;background:var(--surface-muted)}
-.wb-statcell .val{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
-.wb-statcell .lbl{font-size:11px;color:var(--text-quaternary);margin-top:4px}
+/* Profile info bar */
+.profile-bar{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:12px 16px;margin-bottom:12px;border:1px solid var(--border);font-size:13px;color:var(--text2)}
+.profile-bar span{color:var(--text);font-weight:600}
 
-/* Week */
-.wb-week{display:flex;gap:6px;margin:12px 0;overflow-x:auto;scrollbar-width:none}
-.wb-week::-webkit-scrollbar{display:none}
-.wb-day{flex:1;min-width:52px;text-align:center;padding:10px 4px;border-radius:10px;background:var(--surface-muted);font-size:12px;transition:all var(--t-fast);cursor:pointer}
-.wb-day.active{background:var(--text-primary);color:var(--surface)}
-.wb-day .dow{font-size:11px;color:var(--text-quaternary);margin-bottom:2px}
-.wb-day.active .dow{color:rgba(255,255,255,.6)}
-.wb-day .part{font-size:13px;font-weight:600}
+/* Section */
+.section-title{font-size:16px;font-weight:700;margin:20px 0 12px;display:flex;align-items:center;gap:8px}
+.section-title::before{content:"";display:block;width:4px;height:18px;background:var(--accent);border-radius:2px}
 
-/* Water */
-.wb-water-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-
-/* Log */
-.wb-log{font-size:12px;color:var(--text-secondary);line-height:1.8;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;padding:12px;border-radius:10px;background:var(--surface-muted);margin-top:8px;overflow-x:auto}
-
-/* Section header */
-.wb-sec-hd{display:flex;align-items:center;gap:8px;margin:20px 0 10px;font-size:16px;font-weight:600}
-.wb-sec-hd:first-child{margin-top:0}
-
-/* Chips */
-.wb-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.wb-chip{font-size:12px;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text-secondary);cursor:pointer;transition:all var(--t-fast);touch-action:manipulation;font-weight:500}
-.wb-chip.active{background:var(--text-primary);color:var(--surface);border-color:var(--text-primary)}
-
-/* Expectation */
-.wb-expect{display:grid;grid-template-columns:1fr;gap:10px}
-.wb-ex-card{padding:14px;border-radius:12px;border:1px solid var(--border)}
-.wb-ex-card .hd{font-size:12px;color:var(--text-quaternary);margin-bottom:4px}
-.wb-ex-card .ttl{font-size:14px;font-weight:600}
-.wb-ex-card .exp{font-size:12px;margin-top:6px;font-weight:600}
-
-/* ===== DIET CALCULATOR ===== */
-.wb-calc-form{display:grid;gap:12px;margin-bottom:16px}
-.wb-calc-row{display:flex;gap:10px;align-items:center}
-.wb-calc-row label{font-size:13px;color:var(--text-secondary);min-width:80px;font-weight:500}
-.wb-calc-row input,.wb-calc-row select{flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:14px;color:var(--text-primary);outline:none;transition:border-color var(--t-fast)}
-.wb-calc-row input:focus,.wb-calc-row select:focus{border-color:var(--text-primary)}
-.wb-calc-result{padding:16px;border-radius:12px;background:var(--surface-muted);margin-bottom:16px;display:none}
-.wb-calc-result.show{display:block;animation:fadeIn .3s}
-.wb-calc-result .result-title{font-size:14px;font-weight:600;margin-bottom:10px;color:var(--text-primary)}
-.wb-calc-result .result-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
-.wb-calc-result .result-cell{text-align:center;padding:12px 4px;border-radius:10px;background:var(--surface)}
-.wb-calc-result .result-cell .num{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
-.wb-calc-result .result-cell .unit{font-size:11px;color:var(--text-quaternary);margin-top:2px}
-.wb-calc-result .result-kcal{font-size:13px;color:var(--text-secondary);text-align:center;margin-bottom:12px}
-
-/* Meal cards */
-.wb-meal-card{padding:14px;border-radius:12px;border:1px solid var(--border);margin-bottom:10px;background:var(--surface)}
-.wb-meal-card .meal-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.wb-meal-card .meal-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
-.wb-meal-card .meal-icon.breakfast{background:var(--warning-bg);color:var(--warning)}
-.wb-meal-card .meal-icon.lunch{background:var(--positive-bg);color:var(--positive)}
-.wb-meal-card .meal-icon.dinner{background:var(--accent-bg);color:var(--accent)}
-.wb-meal-card .meal-name{font-size:14px;font-weight:600}
-.wb-meal-card .meal-items{font-size:13px;color:var(--text-secondary);line-height:1.8}
-.wb-meal-card .meal-items b{color:var(--text-primary)}
-.wb-meal-card .meal-note{font-size:12px;color:var(--text-quaternary);margin-top:8px;padding-top:8px;border-top:1px solid var(--border-light)}
-
-/* Tips box */
-.wb-tips{padding:12px 14px;border-radius:10px;background:var(--warning-bg);border:1px solid rgba(180,83,9,.1);font-size:13px;color:var(--warning);line-height:1.6;margin-bottom:12px}
-.wb-tips b{color:var(--text-primary)}
-
-/* ===== FITNESS ===== */
-.wb-exercise-card{padding:14px;border-radius:12px;border:1px solid var(--border);margin-bottom:10px;background:var(--surface)}
-.wb-exercise-card .ex-num{width:24px;height:24px;border-radius:6px;background:var(--text-primary);color:var(--surface);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
-.wb-exercise-card .ex-title{font-size:14px;font-weight:600;margin-bottom:4px}
-.wb-exercise-card .ex-detail{font-size:12px;color:var(--text-tertiary);margin-bottom:8px}
-.wb-exercise-card .ex-focus{font-size:12px;color:var(--text-secondary);margin-bottom:8px}
-.wb-exercise-card .ex-tips{padding:10px;border-radius:8px;background:var(--surface-muted);margin-bottom:8px;font-size:12px;color:var(--text-secondary);line-height:1.6}
-.wb-exercise-card .ex-tips b{color:var(--text-primary)}
-.wb-exercise-card .ex-alt{padding:10px;border-radius:8px;background:var(--accent-bg);border:1px solid rgba(37,99,235,.1);font-size:12px;color:var(--text-primary);line-height:1.6;margin-bottom:8px}
-.wb-exercise-card .ex-alt .alt-label{font-size:11px;color:var(--accent);font-weight:600;margin-bottom:4px}
-.wb-exercise-card .ex-row{display:flex;align-items:flex-start;gap:10px}
-.wb-exercise-card .ex-body{flex:1}
-
-/* Cardio section */
-.wb-cardio{padding:14px;border-radius:12px;border:1px solid var(--border);margin-bottom:12px;background:var(--surface);text-align:center}
-.wb-cardio .cardio-icon{font-size:28px;margin-bottom:6px}
-.wb-cardio .cardio-title{font-size:15px;font-weight:600;margin-bottom:4px}
-.wb-cardio .cardio-detail{font-size:13px;color:var(--text-secondary)}
-
-/* Caution box */
-.wb-caution{padding:12px 14px;border-radius:10px;background:var(--danger-bg);border:1px solid rgba(220,38,38,.1);font-size:13px;color:var(--danger);line-height:1.6;margin-bottom:12px}
-.wb-caution b{color:var(--text-primary)}
-
-/* ===== BODY RECORD ===== */
-.wb-record-form{display:grid;gap:10px;margin-bottom:12px}
-.wb-record-row{display:flex;gap:10px;align-items:center}
-.wb-record-row label{font-size:13px;color:var(--text-secondary);min-width:60px;font-weight:500}
-.wb-record-row input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:14px;color:var(--text-primary);outline:none}
-.wb-record-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
-.wb-record-cell{text-align:center;padding:12px 4px;border-radius:10px;background:var(--surface-muted)}
-.wb-record-cell .num{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
-.wb-record-cell .lbl{font-size:11px;color:var(--text-quaternary);margin-top:2px}
-
-/* ===== TOPIC ===== */
-.wb-topic-card{padding:16px;border-radius:14px;border:1px solid var(--border);margin-bottom:12px;background:var(--surface)}
-.wb-topic-card .platform-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.wb-topic-card .platform-badge{font-size:11px;padding:3px 10px;border-radius:8px;font-weight:600}
-.wb-topic-card .platform-badge.douyin{background:var(--surface-muted);color:var(--text-primary);border:1px solid var(--border)}
-.wb-topic-card .platform-badge.bilibili{background:rgba(139,92,246,.12);color:var(--chart-4)}
-.wb-topic-card .play-count{font-size:12px;color:var(--text-tertiary);display:flex;align-items:center;gap:4px}
-.wb-topic-card .topic-title{font-size:15px;font-weight:600;line-height:1.5;margin-bottom:10px}
-.wb-topic-card .analysis-box{padding:12px;border-radius:10px;background:var(--surface-muted);margin-bottom:10px}
-.wb-topic-card .analysis-box .label{font-size:11px;color:var(--text-quaternary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;font-weight:600}
-.wb-topic-card .analysis-box .text{font-size:13px;color:var(--text-secondary);line-height:1.7}
-.wb-topic-card .analysis-box .text b{color:var(--text-primary)}
-.wb-topic-card .idea-box{padding:12px;border-radius:10px;background:var(--accent-bg);border:1px solid rgba(37,99,235,.15);margin-bottom:10px}
-.wb-topic-card .idea-box .label{font-size:11px;color:var(--accent);font-weight:600;margin-bottom:6px}
-.wb-topic-card .idea-box .text{font-size:13px;color:var(--text-primary);line-height:1.7}
-.wb-topic-card .actions{display:flex;gap:8px;flex-wrap:wrap}
-
-.wb-creation-hub{padding:16px;border-radius:14px;border:1px solid var(--border);margin-bottom:12px;background:var(--surface)}
-.wb-creation-hub .hub-title{font-size:15px;font-weight:600;margin-bottom:12px}
-.wb-creation-hub .hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.wb-creation-hub .hub-item{padding:14px 8px;border-radius:12px;background:var(--surface-muted);text-align:center;cursor:pointer;transition:all var(--t-fast);touch-action:manipulation;border:1px solid transparent}
-.wb-creation-hub .hub-item:active{transform:scale(.96);border-color:var(--border)}
-.wb-creation-hub .hub-item .emoji{font-size:24px;margin-bottom:6px}
-.wb-creation-hub .hub-item .name{font-size:13px;font-weight:600}
-.wb-creation-hub .hub-item .desc{font-size:11px;color:var(--text-quaternary);margin-top:3px}
-
-.wb-trend-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-light)}
-.wb-trend-item:last-child{border-bottom:none}
-.wb-trend-rank{width:26px;height:26px;border-radius:8px;background:var(--surface-muted);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px}
-.wb-trend-rank.hot{background:var(--danger-bg);color:var(--danger)}
-.wb-trend-body{flex:1;min-width:0}
-.wb-trend-title{font-size:14px;font-weight:600;line-height:1.4;margin-bottom:4px}
-.wb-trend-meta{font-size:12px;color:var(--text-quaternary);display:flex;gap:10px;flex-wrap:wrap}
-.wb-trend-arrow{font-size:12px;color:var(--positive);font-weight:700;flex-shrink:0}
-
-/* Intel refresh */
-.wb-intel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.wb-intel-header .wb-sec-hd{margin:0}
-
-/* Toast */
-.wb-toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-60px);z-index:200;background:var(--text-primary);color:var(--surface);padding:10px 20px;border-radius:10px;font-size:13px;font-weight:500;opacity:0;transition:all .3s var(--ease-out);pointer-events:none;white-space:nowrap}
-.wb-toast.show{transform:translateX(-50%) translateY(0);opacity:1}
-
-/* Spin animation */
-@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-.spin{animation:spin 1s linear infinite}
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
 </style>
 </head>
 <body>
-<div class="wb-toast" id="toast"></div>
 
-<div class="wb-wrap">
-  <div class="wb-header">
-    <div class="wb-header-row">
-      <div class="wb-title" id="pageTitle">今日概览</div>
-      <div class="wb-clock" id="wbClock">--:--</div>
+<!-- Setup Screen -->
+<div id="setupScreen" class="setup-screen" style="display:none">
+  <div class="logo">🥗</div>
+  <h2>饮食计算器</h2>
+  <p>填写基础信息，开始科学管理每日热量</p>
+  <div class="setup-form">
+    <div class="form-group">
+      <label class="form-label">性别</label>
+      <div class="radio-group">
+        <div class="radio-btn" data-gender="male" onclick="selectGender(this)">男</div>
+        <div class="radio-btn" data-gender="female" onclick="selectGender(this)">女</div>
+      </div>
     </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">体重 (kg)</label>
+        <input type="number" id="sWeight" class="form-input" placeholder="60" min="20" max="300" step="0.1">
+      </div>
+      <div class="form-group">
+        <label class="form-label">年龄</label>
+        <input type="number" id="sAge" class="form-input" placeholder="25" min="10" max="120">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">每周运动天数</label>
+      <div class="radio-group">
+        <div class="radio-btn" data-ex="0" onclick="selectEx(this)">0</div>
+        <div class="radio-btn" data-ex="1" onclick="selectEx(this)">1</div>
+        <div class="radio-btn" data-ex="2" onclick="selectEx(this)">2</div>
+        <div class="radio-btn" data-ex="3" onclick="selectEx(this)">3</div>
+        <div class="radio-btn" data-ex="4" onclick="selectEx(this)">4</div>
+        <div class="radio-btn" data-ex="5" onclick="selectEx(this)">5</div>
+        <div class="radio-btn" data-ex="6" onclick="selectEx(this)">6</div>
+        <div class="radio-btn" data-ex="7" onclick="selectEx(this)">7</div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="saveProfile()">开始计算</button>
   </div>
-
-  <!-- ===== OVERVIEW ===== -->
-  <div class="wb-panel active" id="panel-overview">
-    <div class="wb-card">
-      <div class="wb-card-header">
-        <div class="wb-card-title">
-          <svg class="wb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/></svg>
-          今日健身
-        </div>
-        <span class="wb-card-badge ok">进行中</span>
-      </div>
-      <ul class="wb-list">
-        <li><div class="wb-list-left"><div class="wb-check done" onclick="toggleCheck(this)"></div><div><div>晨间空腹有氧 30min</div><div class="wb-list-meta">爬坡/爬楼梯 · 已完成</div></div></div></li>
-        <li><div class="wb-list-left"><div class="wb-check" onclick="toggleCheck(this)"></div><div><div>力量训练</div><div class="wb-list-meta" id="overviewWorkout">查看健身计划</div></div></div></li>
-      </ul>
-      <div class="wb-progress-wrap">
-        <div class="wb-progress-bar"><div class="wb-progress-fill" id="fitProgress" style="width:33%"></div></div>
-        <div class="wb-progress-label"><span>完成度</span><span id="fitPct">33%</span></div>
-      </div>
-    </div>
-
-    <div class="wb-card">
-      <div class="wb-card-header">
-        <div class="wb-card-title">
-          <svg class="wb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8a2 2 0 002-2v-7H6v7a2 2 0 002 2z"/><path d="M7 12V7a5 5 0 0110 0v5"/></svg>
-          今日饮食
-        </div>
-        <span class="wb-card-badge info" id="overviewDietBadge">计算中...</span>
-      </div>
-      <div id="overviewDietPreview">
-        <ul class="wb-list">
-          <li><div class="wb-list-left"><div class="wb-check done" onclick="toggleCheck(this)"></div><div><div>早餐 · 燕麦 + 全蛋</div><div class="wb-list-meta">生活化减脂 · 已计算</div></div></div></li>
-          <li><div class="wb-list-left"><div class="wb-check done" onclick="toggleCheck(this)"></div><div><div>午餐 · 白米饭 + 白肉</div><div class="wb-list-meta">已按体重比例调整</div></div></div></li>
-          <li><div class="wb-list-left"><div class="wb-check" onclick="toggleCheck(this)"></div><div><div>晚餐 · 薯类 + 牛肉</div><div class="wb-list-meta">已按体重比例调整</div></div></div></li>
-        </ul>
-        <div class="wb-macro" id="overviewMacro">
-          <div class="wb-macro-item"><div class="wb-macro-val" id="ovProtein">--</div><div class="wb-macro-label">蛋白质</div></div>
-          <div class="wb-macro-item"><div class="wb-macro-val" id="ovCarbs">--</div><div class="wb-macro-label">碳水</div></div>
-          <div class="wb-macro-item"><div class="wb-macro-val" id="ovFat">--</div><div class="wb-macro-label">脂肪</div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="wb-card">
-      <div class="wb-card-header">
-        <div class="wb-card-title">
-          <svg class="wb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.93 19.07l2.83-2.83"/><path d="M16.24 7.76l2.83-2.83"/></svg>
-          智能早报 <span style="font-size:12px;color:var(--text-tertiary);font-weight:400">08:00 已推送</span>
-        </div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:10px">
-        <div style="padding:12px;border:1px solid var(--border);border-radius:10px">
-          <div style="font-size:12px;color:var(--text-quaternary);margin-bottom:4px">股票资讯</div>
-          <div style="font-size:14px;font-weight:600">北向资金净流入超 85 亿，半导体板块领涨</div>
-          <div style="font-size:12px;color:var(--positive);margin-top:6px;font-weight:600">↑ 预期：积极</div>
-        </div>
-        <div style="padding:12px;border:1px solid var(--border);border-radius:10px">
-          <div style="font-size:12px;color:var(--text-quaternary);margin-bottom:4px">选题灵感</div>
-          <div style="font-size:14px;font-weight:600">抖音「办公室摸鱼神器」3.2 亿播放，解压赛道持续升温</div>
-          <div style="font-size:12px;color:var(--positive);margin-top:6px;font-weight:600">↑ 2 条二创思路已生成</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== FITNESS ===== -->
-  <div class="wb-panel" id="panel-fitness">
-    <div class="wb-card">
-      <div class="wb-card-header"><div class="wb-card-title">本周训练分布</div></div>
-      <div class="wb-week" id="fitnessWeek">
-        <div class="wb-day active" onclick="selectDay(this,0)"><div class="dow">周一</div><div class="part">胸</div></div>
-        <div class="wb-day" onclick="selectDay(this,1)"><div class="dow">周二</div><div class="part">背</div></div>
-        <div class="wb-day" onclick="selectDay(this,2)"><div class="dow">周三</div><div class="part">腿</div></div>
-        <div class="wb-day" onclick="selectDay(this,3)"><div class="dow">周四</div><div class="part">肩</div></div>
-        <div class="wb-day" onclick="selectDay(this,4)"><div class="dow">周五</div><div class="part">背</div></div>
-        <div class="wb-day" onclick="selectDay(this,5)" style="opacity:.5"><div class="dow">周六</div><div class="part">休息</div></div>
-        <div class="wb-day" onclick="selectDay(this,6)" style="opacity:.5"><div class="dow">周日</div><div class="part">休息</div></div>
-      </div>
-      <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-top:8px" id="dayDesc">
-        今日重点：胸大肌 / 上胸 / 肱三头肌。目标：胸型、厚度、推力。
-      </div>
-    </div>
-
-    <div class="wb-caution" id="dayCaution">
-      <b>今日注意：</b>肩胛后缩下沉，胸部主动发力。避免耸肩推、手臂代偿过多。复合动作休息 75-90 秒，孤立动作 45-60 秒。
-    </div>
-
-    <div id="exerciseList">
-      <!-- Monday Chest -->
-      <div class="day-exercises" data-day="0">
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">1</div>
-            <div class="ex-body">
-              <div class="ex-title">杠铃卧推 / 史密斯卧推</div>
-              <div class="ex-detail">4组 × 6-10次 · 重点：胸整体厚度</div>
-              <div class="ex-tips"><b>注意：</b>肩胛后缩下沉，胸部主动发力。下放时吸气，推起时呼气。避免耸肩推、手臂代偿过多。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>史密斯机卧推（更安全，适合 solo 训练）/ 哑铃卧推（更大活动范围）/ 器械推胸（固定轨迹，适合收尾）</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">2</div>
-            <div class="ex-body">
-              <div class="ex-title">上斜哑铃卧推</div>
-              <div class="ex-detail">4组 × 8-12次 · 重点：上胸</div>
-              <div class="ex-tips"><b>注意：</b>凳子角度 30-45°，哑铃下放至胸大肌上部。推起时哑铃向内靠拢，顶峰挤压上胸。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>上斜史密斯卧推（更稳定）/ 上斜器械推胸（固定轨迹）/ 绳索低位夹胸（持续张力）</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">3</div>
-            <div class="ex-body">
-              <div class="ex-title">器械推胸</div>
-              <div class="ex-detail">3组 × 10-12次 · 重点：稳定发力</div>
-              <div class="ex-tips"><b>注意：</b>背部贴紧椅背，核心收紧。推出时呼气，控制回放速度，不要借力弹回。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>绳索夹胸（多角度）/ 史密斯卧推（窄握）/ 俯卧撑（自重，力竭组）</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">4</div>
-            <div class="ex-body">
-              <div class="ex-title">绳索夹胸</div>
-              <div class="ex-detail">3组 × 12-15次 · 重点：胸缝</div>
-              <div class="ex-tips"><b>注意：</b>手肘微屈，用胸肌带动手臂合拢。顶峰收缩 1 秒，感受胸缝挤压。回放控制，不要完全放松。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>器械夹胸（蝴蝶机）/ 哑铃飞鸟（更大拉伸）/ 绳索低位夹胸（刺激上胸内侧）</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">5</div>
-            <div class="ex-body">
-              <div class="ex-title">上斜夹胸</div>
-              <div class="ex-detail">2组 × 12-15次 · 重点：上胸补充</div>
-              <div class="ex-tips"><b>注意：</b>上斜角度 30°，哑铃/绳索下放至胸上部。动作幅度适中，感受上胸拉伸与收缩。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>上斜哑铃飞鸟 / 绳索低位夹胸 / 上斜器械夹胸</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">6</div>
-            <div class="ex-body">
-              <div class="ex-title">绳索下压</div>
-              <div class="ex-detail">3组 × 10-15次 · 重点：肱三外侧</div>
-              <div class="ex-tips"><b>注意：</b>大臂夹紧身体，只动小臂。下压至大腿侧，顶峰收缩肱三头肌。回放时控制，大臂不要晃动。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>直杆下压 / V 把下压 / 单臂绳索下压（左右分别）/ 器械臂屈伸</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">7</div>
-            <div class="ex-body">
-              <div class="ex-title">过顶臂屈伸</div>
-              <div class="ex-detail">3组 × 10-12次 · 重点：肱三长头</div>
-              <div class="ex-tips"><b>注意：</b>哑铃/绳索举过头顶，大臂贴近耳朵。屈肘下放至脑后，伸肘时顶峰收缩。保持核心稳定，不要弓腰。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>绳索过顶臂屈伸（持续张力）/ 单臂哑铃过顶屈伸 / 器械臂屈伸（ seated ）</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">8</div>
-            <div class="ex-body">
-              <div class="ex-title">双杠臂屈伸</div>
-              <div class="ex-detail">2组 × 力竭 · 重点：胸下束 + 肱三</div>
-              <div class="ex-tips"><b>注意：</b>身体前倾侧重胸下束，直立侧重肱三。下放至大臂平行地面，推起时呼气。力竭组注意安全。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>器械辅助双杠臂屈伸 / 窄距俯卧撑 / 史密斯架双杠臂屈伸（脚下垫高）</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tuesday Back -->
-      <div class="day-exercises" data-day="1" style="display:none">
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">1</div>
-            <div class="ex-body">
-              <div class="ex-title">引体向上 / 高位下拉</div>
-              <div class="ex-detail">4组 × 8-12次 · 重点：背宽</div>
-              <div class="ex-tips"><b>注意：</b>沉肩、挺胸，肘向后下方拉。引体向上做不了可用弹力带辅助或器械辅助。高位下拉时身体微后仰。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>宽握高位下拉（器械）/ 窄握高位下拉 / 器械辅助引体向上 / 单臂高位下拉</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">2</div>
-            <div class="ex-body">
-              <div class="ex-title">宽握高位下拉</div>
-              <div class="ex-detail">3组 × 10-12次 · 重点：背阔展开</div>
-              <div class="ex-tips"><b>注意：</b>握距 1.5 倍肩宽，下拉至锁骨位置。肩胛下沉后收，顶峰挤压背阔肌。回放时控制，感受背阔拉伸。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>窄握高位下拉（侧重厚度）/ 反握高位下拉 / 直臂下压（孤立背阔）</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">3</div>
-            <div class="ex-body">
-              <div class="ex-title">坐姿划船（中立握）</div>
-              <div class="ex-detail">3组 × 10-12次 · 重点：背中部</div>
-              <div class="ex-tips"><b>注意：</b>坐姿挺直，核心收紧。拉手柄至腹部，肩胛后收挤压。回放时感受背阔拉伸，不要耸肩借力。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>绳索划船 / 器械划船（不同握把）/ 单臂哑铃划船 / T 杠划船</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">4</div>
-            <div class="ex-body">
-              <div class="ex-title">单臂哑铃划船</div>
-              <div class="ex-detail">3组 × 10-12次/侧 · 重点：左右平衡</div>
-              <div class="ex-tips"><b>注意：</b>一手扶凳，背部平直。哑铃拉向髋部，顶峰挤压背阔。左右交替，注意两侧平衡发展。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>单臂绳索划船（持续张力）/ 器械单臂划船 / 跪姿哑铃划船</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">5</div>
-            <div class="ex-body">
-              <div class="ex-title">直臂下压</div>
-              <div class="ex-detail">3组 × 12-15次 · 重点：背阔孤立</div>
-              <div class="ex-tips"><b>注意：</b>手臂微屈，用背阔肌带动手臂下压。身体前倾 15°，顶峰挤压背阔。回放时控制，感受背阔拉伸。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>绳索直臂下压 / 器械直臂下压 / 哑铃直臂上提（仰卧）</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">6</div>
-            <div class="ex-body">
-              <div class="ex-title">面拉</div>
-              <div class="ex-detail">3组 × 15次 · 重点：后束 + 体态</div>
-              <div class="ex-tips"><b>注意：</b>绳索高度与眼平，拉向面部两侧。大臂外展，顶峰挤压后束。改善圆肩，每组 15 次轻重量。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>绳索面拉 / 器械反向飞鸟 / 俯身哑铃侧平举（后束）</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">7</div>
-            <div class="ex-body">
-              <div class="ex-title">哑铃交替弯举</div>
-              <div class="ex-detail">3组 × 10-12次 · 重点：肱二头肌</div>
-              <div class="ex-tips"><b>注意：</b>大臂夹紧身体，交替弯举。顶峰收缩 1 秒，控制下放。不要借力甩动，感受肱二头肌拉伸与收缩。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>杠铃弯举 / 绳索弯举（持续张力）/ 器械弯举 / 锤式弯举（侧重肱肌）</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">8</div>
-            <div class="ex-body">
-              <div class="ex-title">锤式弯举</div>
-              <div class="ex-detail">2组 × 12次 · 重点：肱肌 / 前臂</div>
-              <div class="ex-tips"><b>注意：</b>掌心相对，大臂固定。弯举至肩高，顶峰收缩。侧重肱肌和前臂，让手臂更立体。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>绳索锤式弯举 / 器械弯举（对握）/ 哑铃交替锤式弯举</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Wednesday Legs -->
-      <div class="day-exercises" data-day="2" style="display:none">
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">1</div>
-            <div class="ex-body">
-              <div class="ex-title">深蹲 / 史密斯深蹲</div>
-              <div class="ex-detail">4组 × 6-10次 · 重点：大腿整体</div>
-              <div class="ex-tips"><b>注意：</b>膝盖对齐脚尖，核心收紧，臀腿主动发力。下蹲至大腿平行或更低。腰背挺直，不要弓背。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>史密斯深蹲（更安全，适合 solo）/ 哈克深蹲（固定轨迹）/ 腿举（器械）/ 高脚杯哑铃深蹲</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">2</div>
-            <div class="ex-body">
-              <div class="ex-title">腿举</div>
-              <div class="ex-detail">4组 × 10-12次 · 重点：股四头 + 臀</div>
-              <div class="ex-tips"><b>注意：</b>双脚与肩同宽放踏板中部。下放至大腿触胸，蹬起时膝盖微屈。不要锁死膝盖，控制速度。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>器械腿举 / 哈克深蹲 / 史密斯深蹲（宽站距）/ 保加利亚分腿蹲</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">3</div>
-            <div class="ex-body">
-              <div class="ex-title">罗马尼亚硬拉</div>
-              <div class="ex-detail">4组 × 8-12次 · 重点：腿后侧 + 臀</div>
-              <div class="ex-tips"><b>注意：</b>膝盖微屈，髋部后推。杠铃/哑铃沿腿下放，感受腘绳肌拉伸。起身时臀大肌主动夹紧。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>哑铃罗马尼亚硬拉 / 史密斯架罗马尼亚硬拉 / 器械腿弯举（孤立腘绳）/ 绳索拉穿</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">4</div>
-            <div class="ex-body">
-              <div class="ex-title">腿弯举</div>
-              <div class="ex-detail">3组 × 10-15次 · 重点：腘绳肌</div>
-              <div class="ex-tips"><b>注意：</b>俯卧或坐姿，脚踝勾住滚垫。弯举至小腿垂直，顶峰收缩腘绳肌。回放时控制，不要完全放松。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>俯卧腿弯举 / 坐姿腿弯举 / 器械腿弯举 / 绳索腿弯举（单腿）</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">5</div>
-            <div class="ex-body">
-              <div class="ex-title">腿屈伸</div>
-              <div class="ex-detail">3组 × 12-15次 · 重点：股四头</div>
-              <div class="ex-tips"><b>注意：</b>坐姿，脚踝勾住滚垫。伸膝至大腿完全伸直，顶峰收缩股四头肌。孤立动作，控制回放。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>器械腿屈伸 / 单腿腿屈伸 / 坐姿腿屈伸（不同角度）/ 短弧腿屈伸</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">6</div>
-            <div class="ex-body">
-              <div class="ex-title">臀推</div>
-              <div class="ex-detail">3组 × 8-12次 · 重点：臀大肌</div>
-              <div class="ex-tips"><b>注意：</b>肩胛靠凳，杠铃放髋部。下巴微收，用臀部推起至身体平直。顶峰夹臀 2 秒，感受臀大肌收缩。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>史密斯臀推（更稳定）/ 器械臀推 / 单腿臀推 / 绳索后踢腿</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">7</div>
-            <div class="ex-body">
-              <div class="ex-title">提踵</div>
-              <div class="ex-detail">4组 × 12-20次 · 重点：小腿</div>
-              <div class="ex-tips"><b>注意：</b>站姿或坐姿，前脚掌踩踏板。提踵至最高点，顶峰收缩小腿。下放至最低点拉伸，动作幅度完整。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>器械提踵 / 史密斯提踵 / 单腿提踵 / 坐姿提踵（侧重比目鱼肌）</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">8</div>
-            <div class="ex-body">
-              <div class="ex-title">肩补充：侧平举 + 反向飞鸟</div>
-              <div class="ex-detail">侧平举 4组 × 15-20次 / 反向飞鸟 3组 × 12-15次 · 重点：肩中束 + 后束</div>
-              <div class="ex-tips"><b>注意：</b>侧平举肘微屈，大臂带动小臂。反向飞鸟俯身，肩胛后收。轻重量高次数，感受肩中后束收缩。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>绳索侧平举 / 器械反向飞鸟 / 面拉 / 绳索反向飞鸟</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Thursday Shoulders -->
-      <div class="day-exercises" data-day="3" style="display:none">
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">1</div>
-            <div class="ex-body">
-              <div class="ex-title">哑铃侧平举</div>
-              <div class="ex-detail">4组 × 12-20次 · 重点：肩中束</div>
-              <div class="ex-tips"><b>注意：</b>肘微屈，大臂带动小臂向两侧抬起。抬至肩高或略高，顶峰收缩肩中束。不要耸肩借力，身体不要晃动。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>绳索侧平举（持续张力）/ 器械侧平举 / 单臂哑铃侧平举 / 龙门架侧平举</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">2</div>
-            <div class="ex-body">
-              <div class="ex-title">绳索侧平举</div>
-              <div class="ex-detail">3组 × 12-15次 · 重点：精准刺激</div>
-              <div class="ex-tips"><b>注意：</b>绳索低位，身体微倾。手臂向侧上方抬起，全程保持张力。适合收尾，精准刺激肩中束。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>哑铃侧平举 / 器械侧平举 / 绳索单臂侧平举 / 斜板侧平举</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">3</div>
-            <div class="ex-body">
-              <div class="ex-title">反向飞鸟</div>
-              <div class="ex-detail">4组 × 12-15次 · 重点：肩后束</div>
-              <div class="ex-tips"><b>注意：</b>俯身或坐姿，肘微屈。向两侧打开手臂，顶峰挤压肩后束。改善圆肩，后束必须练。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>器械反向飞鸟 / 绳索面拉 / 俯身哑铃侧平举 / 绳索反向飞鸟</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">4</div>
-            <div class="ex-body">
-              <div class="ex-title">面拉</div>
-              <div class="ex-detail">3组 × 15次 · 重点：肩胛稳定</div>
-              <div class="ex-tips"><b>注意：</b>绳索与眼平，拉向面部两侧。大臂外展，肩胛后收。轻重量，感受后束和菱形肌收缩。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>绳索面拉 / 器械反向飞鸟 / 俯身哑铃侧平举 / 高位面拉</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">5</div>
-            <div class="ex-body">
-              <div class="ex-title">轻重量推举</div>
-              <div class="ex-detail">2组 × 10-12次 · 重点：维持力量</div>
-              <div class="ex-tips"><b>注意：</b>哑铃或杠铃，坐姿或站姿。轻重量控制，推举至头顶。肩中束和前束参与，维持肩部力量。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>史密斯推举（固定轨迹）/ 器械推举 / 阿诺德推举 / 哑铃推举</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">6</div>
-            <div class="ex-body">
-              <div class="ex-title">卷腹</div>
-              <div class="ex-detail">3组 × 12-15次 · 重点：腹直肌</div>
-              <div class="ex-tips"><b>注意：</b>下背贴地，用腹肌卷起上背。下巴微收，不要用手拉头。顶峰收缩腹肌，控制下放。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>器械卷腹 / 绳索卷腹 / 反向卷腹（侧重下腹）/ 瑜伽球卷腹</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">7</div>
-            <div class="ex-body">
-              <div class="ex-title">悬垂举腿</div>
-              <div class="ex-detail">3组 × 10-12次 · 重点：下腹</div>
-              <div class="ex-tips"><b>注意：</b>悬垂或支撑，双腿伸直抬起至水平。用下腹发力，不要借力摆动。做不了可屈膝举腿。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>支撑举腿 / 仰卧举腿 / 器械举腿 / 绳索跪姿卷腹</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">8</div>
-            <div class="ex-body">
-              <div class="ex-title">平板支撑</div>
-              <div class="ex-detail">3组 × 45-60秒 · 重点：核心稳定</div>
-              <div class="ex-tips"><b>注意：</b>肘撑，身体成一条直线。核心收紧，不要塌腰或撅臀。呼吸均匀，时间逐步增加。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>侧平板支撑 / 平板支撑变式（抬手/抬腿）/ 死虫式 / 鸟狗式</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Friday Back -->
-      <div class="day-exercises" data-day="4" style="display:none">
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">1</div>
-            <div class="ex-body">
-              <div class="ex-title">胸托划船</div>
-              <div class="ex-detail">4组 × 8-12次 · 重点：防借力</div>
-              <div class="ex-tips"><b>注意：</b>胸部贴紧托垫，核心收紧。拉向腹部，肩胛后收。托垫限制借力，更精准刺激背部。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>器械划船（胸托）/ 海豹划船 / 俯卧哑铃划船 / 器械拉背</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">2</div>
-            <div class="ex-body">
-              <div class="ex-title">窄握下拉</div>
-              <div class="ex-detail">4组 × 10-12次 · 重点：下背阔</div>
-              <div class="ex-tips"><b>注意：</b>窄握或反握，下拉至锁骨。身体微后仰，感受下背阔收缩。回放时拉伸背阔肌。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>反握高位下拉 / 窄握高位下拉 / 单臂下拉 / 器械下拉</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">3</div>
-            <div class="ex-body">
-              <div class="ex-title">坐姿划船</div>
-              <div class="ex-detail">3组 × 10-12次 · 重点：中背</div>
-              <div class="ex-tips"><b>注意：</b>坐姿挺直，拉手柄至腹部。肩胛后收挤压中背，回放时拉伸。不要耸肩，核心稳定。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>绳索划船 / 器械划船 / 单臂绳索划船 / T 杠划船</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">4</div>
-            <div class="ex-body">
-              <div class="ex-title">反握下拉</div>
-              <div class="ex-detail">3组 × 10-12次 · 重点：背阔收紧</div>
-              <div class="ex-tips"><b>注意：</b>反握窄距，下拉至胸部。肘部贴近身体，感受背阔肌收紧。适合增加背阔厚度。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>反握高位下拉 / 窄握下拉 / 单臂反握下拉 / 器械下拉（对握）</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">5</div>
-            <div class="ex-body">
-              <div class="ex-title">直臂下压</div>
-              <div class="ex-detail">3组 × 12-15次 · 重点：背阔孤立</div>
-              <div class="ex-tips"><b>注意：</b>手臂微屈，背阔肌带动手臂下压。身体前倾，顶峰挤压背阔。孤立动作，控制为主。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>绳索直臂下压 / 器械直臂下压 / 哑铃直臂上提 / 绳索过头伸展</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">6</div>
-            <div class="ex-body">
-              <div class="ex-title">面拉</div>
-              <div class="ex-detail">3组 × 15次 · 重点：后束 + 体态</div>
-              <div class="ex-tips"><b>注意：</b>绳索与眼平，拉向面部。大臂外展，肩胛后收。改善圆肩，后束必须练。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>绳索面拉 / 器械反向飞鸟 / 俯身哑铃侧平举 / 高位面拉</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">7</div>
-            <div class="ex-body">
-              <div class="ex-title">EZ 杠弯举</div>
-              <div class="ex-detail">3组 × 8-12次 · 重点：肱二头肌</div>
-              <div class="ex-tips"><b>注意：</b>大臂夹紧身体，EZ 杠减轻手腕压力。弯举至肩高，顶峰收缩。控制下放，不要借力。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>杠铃弯举 / 哑铃弯举 / 绳索弯举 / 器械弯举 / 牧师凳弯举</div>
-            </div>
-          </div>
-        </div>
-        <div class="wb-exercise-card">
-          <div class="ex-row">
-            <div class="ex-num">8</div>
-            <div class="ex-body">
-              <div class="ex-title">牧师凳弯举 + 锤式弯举</div>
-              <div class="ex-detail">牧师凳 3组 × 10-12次 / 锤式 2组 × 12次 · 重点：峰值 + 前臂</div>
-              <div class="ex-tips"><b>注意：</b>牧师凳固定大臂，孤立肱二头肌。锤式掌心相对，侧重肱肌和前臂。两个动作组合，手臂全面发展。</div>
-              <div class="ex-alt"><div class="alt-label">🔧 替换动作</div>器械弯举 / 绳索弯举 / 集中弯举 / 斜板哑铃弯举</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Cardio -->
-    <div class="wb-cardio" id="cardioSection">
-      <div class="cardio-icon">🏔</div>
-      <div class="cardio-title">有氧：爬坡 / 爬楼梯</div>
-      <div class="cardio-detail">坡度快走 20-30 分钟 · 坡度 6-10 · 速度 5-6<br>或爬楼梯 20-30 分钟 · 心率保持在 120-150</div>
-    </div>
-
-    <div class="wb-card">
-      <div class="wb-card-header"><div class="wb-card-title">身体数据</div></div>
-      <div class="wb-statgrid">
-        <div class="wb-statcell"><div class="val">72.4</div><div class="lbl">体重 kg</div></div>
-        <div class="wb-statcell"><div class="val">18.2%</div><div class="lbl">体脂率</div></div>
-        <div class="wb-statcell"><div class="val">2,450</div><div class="lbl">今日步数</div></div>
-        <div class="wb-statcell"><div class="val">7h12m</div><div class="lbl">昨晚睡眠</div></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== DIET (REDESIGNED) ===== -->
-  <div class="wb-panel" id="panel-diet">
-    <!-- Calculator Form -->
-    <div class="wb-card">
-      <div class="wb-card-header">
-        <div class="wb-card-title">
-          <svg class="wb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.08496C4.55 3.08496 5 3.53496 5 4.08496V18.0361H19.9941L20.0967 18.041C20.6008 18.0923 20.9941 18.5185 20.9941 19.0361C20.9941 19.5538 20.6008 19.9799 20.0967 20.0312L19.9941 20.0361H5C3.89543 20.0361 3 19.1407 3 18.0361V4.08496C3 3.53496 3.45 3.08496 4 3.08496Z"/><path d="M7 14L10 11L13 13L17 9"/></svg>
-          饮食计算器
-        </div>
-        <span class="wb-card-badge ok">谭成义法</span>
-      </div>
-      <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px">
-        输入体重、性别、年龄和每周运动时间，自动生成每日营养素目标和三餐食谱。基于「生活化减脂」系数法。
-      </div>
-      <div class="wb-calc-form">
-        <div class="wb-calc-row">
-          <label>体重</label>
-          <input type="number" id="calcWeight" placeholder="例如：72" value="72" min="30" max="200">
-          <span style="font-size:13px;color:var(--text-tertiary)">kg</span>
-        </div>
-        <div class="wb-calc-row">
-          <label>年龄</label>
-          <input type="number" id="calcAge" placeholder="例如：25" value="25" min="15" max="80">
-          <span style="font-size:13px;color:var(--text-tertiary)">岁</span>
-        </div>
-        <div class="wb-calc-row">
-          <label>性别</label>
-          <select id="calcGender">
-            <option value="male" selected>男</option>
-            <option value="female">女</option>
-          </select>
-        </div>
-        <div class="wb-calc-row">
-          <label>周运动</label>
-          <select id="calcHours">
-            <option value="2-3" selected>每周 2-3 小时</option>
-            <option value="4-5">每周 4-5 小时</option>
-            <option value="6-7">每周 6-7 小时</option>
-            <option value="8-9">每周 8-9 小时</option>
-          </select>
-        </div>
-        <button class="wb-btn wb-btn-primary wb-btn-block" onclick="calculateDiet()">生成饮食计划</button>
-      </div>
-    </div>
-
-    <!-- Calculation Result -->
-    <div class="wb-calc-result" id="calcResult">
-      <div class="result-title">每日摄入目标</div>
-      <div class="result-grid">
-        <div class="result-cell"><div class="num" id="resCarbs">--</div><div class="unit">碳水 g</div></div>
-        <div class="result-cell"><div class="num" id="resProtein">--</div><div class="unit">蛋白质 g</div></div>
-        <div class="result-cell"><div class="num" id="resFat">--</div><div class="unit">脂肪 g</div></div>
-      </div>
-      <div class="result-kcal" id="resKcal">约 -- kcal</div>
-      <div style="font-size:12px;color:var(--text-quaternary);text-align:center">
-        每 7-10 天用新体重重新计算一次
-      </div>
-    </div>
-
-    <!-- Tips -->
-    <div class="wb-tips" id="dietTips">
-      <b>执行要点：</b>固定吃 7-10 天，每十天拍一次对比照并记录体重。体重下降过快→提高碳水；下降太慢→减少碳水；满意→保持不动。
-    </div>
-
-    <!-- Meal Plan -->
-    <div id="mealPlan">
-      <div class="wb-sec-hd">一日三餐食谱</div>
-
-      <div class="wb-meal-card">
-        <div class="meal-header">
-          <div class="meal-icon breakfast">☀</div>
-          <div class="meal-name">早餐</div>
-        </div>
-        <div class="meal-items" id="breakfastItems">
-          <b>燕麦</b> <span id="bfOats">--</span>g（主食，碳水+蛋白质双高）<br>
-          <b>全蛋</b> 3 个（不丢蛋黄，每个蛋黄约 4g 脂肪计入总量）<br>
-          <b>蓝莓</b> <span id="bfBlueberry">--</span>g（补花青素、维生素 C）<br>
-          <b>南瓜籽</b> <span id="bfSeeds">--</span>g（营养价值高，热量接近坚果）
-        </div>
-        <div class="meal-note">燕麦作为主食，碳水化合物和蛋白质都不低；全蛋吃三个不要丢掉蛋黄。</div>
-      </div>
-
-      <div class="wb-meal-card">
-        <div class="meal-header">
-          <div class="meal-icon lunch">🍚</div>
-          <div class="meal-name">午餐</div>
-        </div>
-        <div class="meal-items" id="lunchItems">
-          <b>白米饭（生米）</b> <span id="lnRice">--</span>g（不用粗粮，方便计算）<br>
-          <b>白肉</b> <span id="lnMeat">--</span>g（龙利鱼/巴沙鱼/去皮鸡腿/鸡胸/虾仁，轮换吃）<br>
-          <b>烹饪用油</b> <span id="lnOil">--</span>g（牛油果油/山茶油/低芥酸菜籽油）<br>
-          <b>蔬菜</b> 200-300g（西兰花/羽衣甘蓝/苋菜/菠菜/菌类；或白萝卜/西红柿/彩椒生食）
-        </div>
-        <div class="meal-note">蛋白质选择白肉五种轮换，蔬菜可以多吃一些；炒菜用高烟点油，橄榄油适合水煮后淋拌。</div>
-      </div>
-
-      <div class="wb-meal-card">
-        <div class="meal-header">
-          <div class="meal-icon dinner">🌙</div>
-          <div class="meal-name">晚餐</div>
-        </div>
-        <div class="meal-items" id="dinnerItems">
-          <b>薯类/南瓜</b> <span id="dnPotato">--</span>g（红薯/紫薯/土豆/贝贝南瓜，注意是贝贝南瓜）<br>
-          <b>牛肉</b> <span id="dnBeef">--</span>g（每 100g 约 24g 蛋白质）<br>
-          <b>烹饪用油</b> <span id="dnOil">--</span>g<br>
-          <b>混合坚果</b> 20g（不计入总热量，只为补充营养）<br>
-          <b>蔬菜</b> 200-300g（参照午餐标准随意搭配）
-        </div>
-        <div class="meal-note">普通南瓜碳水含量低不能当主食；混合坚果 20g 不计入总热量，仅作营养补充。</div>
-      </div>
-    </div>
-
-    <!-- Macro Tracking -->
-    <div class="wb-card">
-      <div class="wb-card-header">
-        <div class="wb-card-title">今日摄入追踪</div>
-        <span class="wb-card-badge info" id="dietTrackBadge">-- / -- kcal</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:16px;margin:16px 0">
-        <div style="position:relative;width:90px;height:90px;flex-shrink:0">
-          <svg viewBox="0 0 36 36" style="width:90px;height:90px;transform:rotate(-90deg)">
-            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--surface-muted)" stroke-width="3"/>
-            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--text-primary)" stroke-width="3" stroke-dasharray="0, 100" id="dietCircle"/>
-          </svg>
-          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
-            <div style="font-size:16px;font-weight:600" id="dietCirclePct">0%</div>
-            <div style="font-size:10px;color:var(--text-quaternary)">已摄入</div>
-          </div>
-        </div>
-        <div style="flex:1">
-          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>蛋白质</span><span id="trackProtein">0 / --g</span></div>
-          <div class="wb-progress-bar" style="margin-bottom:10px"><div class="wb-progress-fill" id="barProtein" style="width:0%"></div></div>
-          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>碳水</span><span id="trackCarbs">0 / --g</span></div>
-          <div class="wb-progress-bar" style="margin-bottom:10px"><div class="wb-progress-fill" id="barCarbs" style="width:0%"></div></div>
-          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>脂肪</span><span id="trackFat">0 / --g</span></div>
-          <div class="wb-progress-bar"><div class="wb-progress-fill" id="barFat" style="width:0%"></div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Body Record -->
-    <div class="wb-card">
-      <div class="wb-card-header">
-        <div class="wb-card-title">体重 & 三围记录</div>
-        <span class="wb-card-badge info">每周记录</span>
-      </div>
-      <div class="wb-record-form">
-        <div class="wb-record-row">
-          <label>体重</label>
-          <input type="number" id="recWeight" placeholder="kg" step="0.1">
-        </div>
-        <div class="wb-record-row">
-          <label>胸围</label>
-          <input type="number" id="recChest" placeholder="cm" step="0.5">
-        </div>
-        <div class="wb-record-row">
-          <label>腰围</label>
-          <input type="number" id="recWaist" placeholder="cm" step="0.5">
-        </div>
-        <div class="wb-record-row">
-          <label>臀围</label>
-          <input type="number" id="recHips" placeholder="cm" step="0.5">
-        </div>
-        <div class="wb-record-row">
-          <label>臂围</label>
-          <input type="number" id="recArms" placeholder="cm" step="0.5">
-        </div>
-        <div class="wb-record-row">
-          <label>大腿</label>
-          <input type="number" id="recThighs" placeholder="cm" step="0.5">
-        </div>
-        <button class="wb-btn wb-btn-primary wb-btn-block" onclick="saveBodyRecord()">保存记录</button>
-      </div>
-      <div class="wb-record-grid" id="recordHistory">
-        <div class="wb-record-cell"><div class="num" id="histWeight">--</div><div class="lbl">体重 kg</div></div>
-        <div class="wb-record-cell"><div class="num" id="histWaist">--</div><div class="lbl">腰围 cm</div></div>
-        <div class="wb-record-cell"><div class="num" id="histHips">--</div><div class="lbl">臀围 cm</div></div>
-      </div>
-      <div id="recordLog" style="margin-top:10px;font-size:12px;color:var(--text-tertiary)">暂无记录</div>
-    </div>
-
-    <!-- Water -->
-    <div class="wb-card">
-      <div class="wb-card-header">
-        <div class="wb-card-title">饮水记录</div>
-        <span class="wb-card-badge info" id="waterBadge">1,200 / 2,500 ml</span>
-      </div>
-      <div class="wb-progress-bar" style="height:10px;margin:12px 0"><div class="wb-progress-fill" id="waterBar" style="width:48%;background:var(--chart-1)"></div></div>
-      <div class="wb-water-btns">
-        <button class="wb-btn" onclick="addWater(250)">+ 250ml</button>
-        <button class="wb-btn" onclick="addWater(500)">+ 500ml</button>
-        <button class="wb-btn" onclick="addWater(200)">+ 200ml</button>
-      </div>
-      <div id="waterLog" style="margin-top:10px;font-size:12px;color:var(--text-tertiary)">今日记录: 08:00 300ml · 10:30 250ml · 12:30 350ml · 15:00 300ml</div>
-    </div>
-
-    <div class="wb-tips" style="background:var(--accent-bg);color:var(--accent);border-color:rgba(37,99,235,.1)">
-      <b>控盐提醒：</b>每天盐摄入不超过 6-8g（1g 钠 = 2.5g 食盐）。买生抽时注意看配料表里的钠含量。
-    </div>
-  </div>
-
-  <!-- ===== INTEL (WITH REFRESH) ===== -->
-  <div class="wb-panel" id="panel-intel">
-    <div class="wb-chips" id="intelChips">
-      <button class="wb-chip active" onclick="filterIntel(this,'all')">全部</button>
-      <button class="wb-chip" onclick="filterIntel(this,'stock')">股票</button>
-      <button class="wb-chip" onclick="filterIntel(this,'tech')">科技</button>
-      <button class="wb-chip" onclick="filterIntel(this,'ecom')">电商</button>
-    </div>
-    <div id="intelContent">
-      <div class="wb-intel-header">
-        <div class="wb-sec-hd">
-          <svg class="wb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          新闻联播摘要 & 行业预期
-        </div>
-        <button class="wb-btn-refresh" onclick="refreshSection('news')">
-          <svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
-          刷新
-        </button>
-      </div>
-      <div class="wb-card" data-cat="policy" id="newsSection">
-        <div class="wb-news-item">
-          <div><span class="wb-news-tag policy">政策</span><span style="font-size:12px;color:var(--text-quaternary)">央视新闻联播 · 07-25</span></div>
-          <div class="wb-news-title">国常会：研究部署推进数字经济高质量发展有关工作</div>
-          <div class="wb-news-summary">会议审议通过《关于推进数字经济高质量发展的若干政策措施》，加大对人工智能、云计算、大数据中心等新基建投入。</div>
-          <div class="wb-news-footer"><span style="color:var(--positive);font-weight:600">↑ 利好云计算、AI 算力</span><span>中期</span></div>
-        </div>
-        <div class="wb-news-item">
-          <div><span class="wb-news-tag policy">产业</span><span style="font-size:12px;color:var(--text-quaternary)">央视新闻联播 · 07-25</span></div>
-          <div class="wb-news-title">新能源汽车下乡活动第二批车型目录发布</div>
-          <div class="wb-news-summary">工信部等五部门联合发布第二批新能源汽车下乡车型目录，共 69 款车型。要求 2025 年实现县域充电站全覆盖。</div>
-          <div class="wb-news-footer"><span style="color:var(--positive);font-weight:600">↑ 利好充电桩、锂电池</span><span>短-中期</span></div>
-        </div>
-      </div>
-
-      <div class="wb-intel-header">
-        <div class="wb-sec-hd" data-cat="stock">
-          <svg class="wb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
-          股票资讯
-        </div>
-        <button class="wb-btn-refresh" onclick="refreshSection('stock')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
-          刷新
-        </button>
-      </div>
-      <div class="wb-card" data-cat="stock" id="stockSection">
-        <ul class="wb-list">
-          <li><div class="wb-list-left"><div style="width:6px;height:6px;border-radius:50%;background:var(--positive);margin-right:8px"></div><div><div>半导体 ETF 放量突破年线</div><div class="wb-list-meta">成交额放大 180%</div></div></div><span style="font-size:12px;color:var(--positive);font-weight:600">+3.2%</span></li>
-          <li><div class="wb-list-left"><div style="width:6px;height:6px;border-radius:50%;background:var(--positive);margin-right:8px"></div><div><div>消费电子龙头 Q3 指引超预期</div><div class="wb-list-meta">苹果链复苏信号</div></div></div><span style="font-size:12px;color:var(--positive);font-weight:600">+1.8%</span></li>
-          <li><div class="wb-list-left"><div style="width:6px;height:6px;border-radius:50%;background:var(--danger);margin-right:8px"></div><div><div>地产板块持续承压</div><div class="wb-list-meta">销售数据不及预期</div></div></div><span style="font-size:12px;color:var(--danger);font-weight:600">-1.4%</span></li>
-          <li><div class="wb-list-left"><div style="width:6px;height:6px;border-radius:50%;background:var(--warning);margin-right:8px"></div><div><div>黄金高位震荡</div><div class="wb-list-meta">美联储降息预期反复</div></div></div><span style="font-size:12px;color:var(--warning);font-weight:600">+0.3%</span></li>
-        </ul>
-      </div>
-
-      <div class="wb-intel-header">
-        <div class="wb-sec-hd" data-cat="tech">
-          <svg class="wb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.93 19.07l2.83-2.83"/><path d="M16.24 7.76l2.83-2.83"/></svg>
-          科技动态
-        </div>
-        <button class="wb-btn-refresh" onclick="refreshSection('tech')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
-          刷新
-        </button>
-      </div>
-      <div class="wb-card" data-cat="tech" id="techSection">
-        <ul class="wb-list">
-          <li><div class="wb-list-left"><div style="width:6px;height:6px;border-radius:50%;background:var(--chart-1);margin-right:8px"></div><div><div>Google DeepMind 发布 AlphaFold 3</div><div class="wb-list-meta">蛋白质结构预测再突破</div></div></div></li>
-          <li><div class="wb-list-left"><div style="width:6px;height:6px;border-radius:50%;background:var(--chart-1);margin-right:8px"></div><div><div>国内首颗 7nm 车载芯片量产</div><div class="wb-list-meta">自动驾驶算力提升 4 倍</div></div></div></li>
-          <li><div class="wb-list-left"><div style="width:6px;height:6px;border-radius:50%;background:var(--chart-1);margin-right:8px"></div><div><div>SpaceX 星舰第五次试飞定档</div><div class="wb-list-meta">回收技术验证关键节点</div></div></div></li>
-          <li><div class="wb-list-left"><div style="width:6px;height:6px;border-radius:50%;background:var(--chart-1);margin-right:8px"></div><div><div>欧盟通过《人工智能法案》最终文本</div><div class="wb-list-meta">全球首部 AI 综合监管法规</div></div></div></li>
-        </ul>
-      </div>
-
-      <div class="wb-intel-header">
-        <div class="wb-sec-hd" data-cat="ecom">
-          <svg class="wb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
-          电商选品分析
-        </div>
-        <button class="wb-btn-refresh" onclick="refreshSection('ecom')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
-          刷新
-        </button>
-      </div>
-      <div class="wb-card" data-cat="ecom" id="ecomSection">
-        <ul class="wb-list">
-          <li><div class="wb-list-left"><div style="width:6px;height:6px;border-radius:50%;background:var(--chart-3);margin-right:8px"></div><div><div>便携挂脖风扇</div><div class="wb-list-meta">搜索量 +340% · 竞争度低</div></div></div><span style="font-size:12px;color:var(--positive);font-weight:600">推荐</span></li>
-          <li><div class="wb-list-left"><div style="width:6px;height:6px;border-radius:50%;background:var(--chart-3);margin-right:8px"></div><div><div>露营驱蚊灯</div><div class="wb-list-meta">销量 +180% · 夏季刚需</div></div></div><span style="font-size:12px;color:var(--positive);font-weight:600">推荐</span></li>
-          <li><div class="wb-list-left"><div style="width:6px;height:6px;border-radius:50%;background:var(--chart-3);margin-right:8px"></div><div><div>冷感运动毛巾</div><div class="wb-list-meta">抖音话题播放量 2.1 亿</div></div></div><span style="font-size:12px;color:var(--warning);font-weight:600">观察</span></li>
-          <li><div class="wb-list-left"><div style="width:6px;height:6px;border-radius:50%;background:var(--chart-3);margin-right:8px"></div><div><div>车载折叠收纳箱</div><div class="wb-list-meta">复购率高 · 利润可观</div></div></div><span style="font-size:12px;color:var(--positive);font-weight:600">推荐</span></li>
-        </ul>
-      </div>
-
-      <div class="wb-sec-hd">新兴行业推测预期汇总</div>
-      <div class="wb-expect">
-        <div class="wb-ex-card"><div class="hd">人工智能 / 算力</div><div class="ttl">政策持续加码</div><div class="exp" style="color:var(--positive)">↑ 强烈看好（6-12 个月）</div></div>
-        <div class="wb-ex-card"><div class="hd">新能源汽车 / 充电设施</div><div class="ttl">下乡政策催化</div><div class="exp" style="color:var(--positive)">↑ 看好（3-6 个月）</div></div>
-        <div class="wb-ex-card"><div class="hd">跨境电商 / 出海</div><div class="ttl">平台企业获支持</div><div class="exp" style="color:var(--positive)">↑ 看好（长期）</div></div>
-        <div class="wb-ex-card"><div class="hd">房地产 / 传统基建</div><div class="ttl">未见明显转向</div><div class="exp" style="color:var(--text-tertiary)">→ 中性偏谨慎</div></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== TOPIC ===== -->
-  <div class="wb-panel" id="panel-topic">
-    <div class="wb-chips" style="margin-bottom:12px">
-      <button class="wb-chip active" onclick="filterTopic(this,'all')">全部平台</button>
-      <button class="wb-chip" onclick="filterTopic(this,'douyin')">抖音</button>
-      <button class="wb-chip" onclick="filterTopic(this,'bilibili')">B站</button>
-    </div>
-
-    <div class="wb-creation-hub">
-      <div class="hub-title">二创灵感工坊</div>
-      <div class="hub-grid">
-        <div class="hub-item" onclick="showToast('脚本生成器已激活')">
-          <div class="emoji">🎬</div>
-          <div class="name">脚本生成</div>
-          <div class="desc">AI 一键写脚本</div>
-        </div>
-        <div class="hub-item" onclick="showToast('热点追踪引擎已启动')">
-          <div class="emoji">🔥</div>
-          <div class="name">热点追踪</div>
-          <div class="desc">实时爆款分析</div>
-        </div>
-        <div class="hub-item" onclick="showToast('分镜大纲工具已打开')">
-          <div class="emoji">📝</div>
-          <div class="name">分镜大纲</div>
-          <div class="desc">结构化创作</div>
-        </div>
-        <div class="hub-item" onclick="showToast('二创改编助手已就绪')">
-          <div class="emoji">🔄</div>
-          <div class="name">二创改编</div>
-          <div class="desc">爆款再创作</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="wb-sec-hd">
-      <svg class="wb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.93 19.07l2.83-2.83"/><path d="M16.24 7.76l2.83-2.83"/></svg>
-      每日 08:00 自动采集 · 选题灵感
-      <span class="wb-card-badge ok" style="margin-left:auto;font-size:10px">已更新</span>
-    </div>
-
-    <div class="wb-topic-card" data-platform="douyin">
-      <div class="platform-row">
-        <span class="platform-badge douyin">抖音</span>
-        <span class="play-count">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          3.2 亿播放
-        </span>
-        <span class="play-count">点赞 487 万</span>
-        <span class="play-count" style="color:var(--danger);font-weight:600">🔥 热榜 TOP1</span>
-      </div>
-      <div class="topic-title">办公室摸鱼神器大测评！老板看了想报警</div>
-      <div class="analysis-box">
-        <div class="label">火爆核心原因分析</div>
-        <div class="text">1. <b>情绪共鸣强</b>：精准击中打工人"带薪摸鱼"的集体心理，评论区互动率极高。<br>2. <b>悬念钩子足</b>：标题"老板看了想报警"制造冲突感，前 3 秒完播率超 65%。<br>3. <b>产品可视化</b>：每个神器都有即时演示效果，满足观众猎奇心理。<br>4. <b>评论区二次传播</b>：用户自发分享"我也买了"，形成社交裂变。</div>
-      </div>
-      <div class="idea-box">
-        <div class="label">原创创作思路</div>
-        <div class="text">🎯 <b>选题方向 A</b>：「反向测评」—— 买齐所有摸鱼神器，让真·老板来评分，看哪些能蒙混过关。<br>🎯 <b>选题方向 B</b>：「成本对比」—— 10 元 vs 100 元 vs 500 元摸鱼装备，性价比之王是谁？<br>🎯 <b>选题方向 C</b>：「场景升级」—— 不局限于办公室，图书馆/网课/开会场景下的隐藏神器。</div>
-      </div>
-      <div class="actions">
-        <button class="wb-btn wb-btn-sm wb-btn-primary" onclick="showToast('正在生成脚本...')">生成脚本</button>
-        <button class="wb-btn wb-btn-sm" onclick="showToast('深度分析中...')">深度分析</button>
-        <button class="wb-btn wb-btn-sm" onclick="showToast('已复制视频链接')">复制链接</button>
-      </div>
-    </div>
-
-    <div class="wb-topic-card" data-platform="bilibili">
-      <div class="platform-row">
-        <span class="platform-badge bilibili">B站</span>
-        <span class="play-count">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          856 万播放
-        </span>
-        <span class="play-count">弹幕 12 万</span>
-        <span class="play-count" style="color:var(--warning);font-weight:600">📈 飙升榜</span>
-      </div>
-      <div class="topic-title">我用 AI 复刻了宫崎骏画风，结果……</div>
-      <div class="analysis-box">
-        <div class="label">火爆核心原因分析</div>
-        <div class="text">1. <b>情怀 + 技术冲突</b>：宫崎骏代表的手绘情怀 vs AI 生成技术，天然话题争议性。<br>2. <b>过程可视化</b>：从草图到成品的完整对比，满足观众"看过程"的偏好。<br>3. <b>知识增量</b>：讲解了 AI 绘画的底层逻辑，B 站用户偏好"学到东西"的内容。<br>4. <b>评论区论战</b>："AI 能否替代艺术家"引发站队讨论，算法推流加持。</div>
-      </div>
-      <div class="idea-box">
-        <div class="label">原创创作思路</div>
-        <div class="text">🎯 <b>选题方向 A</b>：「大师系列」—— 用 AI 复刻梵高/莫奈/张大千，让美术生盲测哪个是原作。<br>🎯 <b>选题方向 B</b>：「技术科普」—— 拆解 Stable Diffusion 的 LoRA 训练过程，教观众自己做风格模型。<br>🎯 <b>选题方向 C</b>：「商业应用」—— AI 画风在广告/游戏/动画中的实际落地案例与成本对比。</div>
-      </div>
-      <div class="actions">
-        <button class="wb-btn wb-btn-sm wb-btn-primary" onclick="showToast('正在生成脚本...')">生成脚本</button>
-        <button class="wb-btn wb-btn-sm" onclick="showToast('深度分析中...')">深度分析</button>
-        <button class="wb-btn wb-sm" onclick="showToast('已复制视频链接')">复制链接</button>
-      </div>
-    </div>
-
-    <div class="wb-sec-hd">
-      <svg class="wb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
-      实时热点飙升榜
-    </div>
-    <div class="wb-card">
-      <div class="wb-trend-item">
-        <div class="wb-trend-rank hot">1</div>
-        <div class="wb-trend-body">
-          <div class="wb-trend-title"># 夏日懒人穿搭</div>
-          <div class="wb-trend-meta">抖音 · 播放量 1.8 亿 · 关联商品 230+</div>
-        </div>
-        <div class="wb-trend-arrow">+210%</div>
-      </div>
-      <div class="wb-trend-item">
-        <div class="wb-trend-rank hot">2</div>
-        <div class="wb-trend-body">
-          <div class="wb-trend-title"># 独居好物分享</div>
-          <div class="wb-trend-meta">B站 · 播放量 1.5 亿 · 小家电类目</div>
-        </div>
-        <div class="wb-trend-arrow">+156%</div>
-      </div>
-      <div class="wb-trend-item">
-        <div class="wb-trend-rank">3</div>
-        <div class="wb-trend-body">
-          <div class="wb-trend-title"># citywalk 必备</div>
-          <div class="wb-trend-meta">抖音 · 播放量 9,800 万 · 防晒/便携</div>
-        </div>
-        <div class="wb-trend-arrow">+98%</div>
-      </div>
-      <div class="wb-trend-item">
-        <div class="wb-trend-rank">4</div>
-        <div class="wb-trend-body">
-          <div class="wb-trend-title"># 打工人早餐糊弄学</div>
-          <div class="wb-trend-meta">B站 · 播放量 7,200 万 · 速食/预制菜</div>
-        </div>
-        <div class="wb-trend-arrow">+85%</div>
-      </div>
-      <div class="wb-trend-item">
-        <div class="wb-trend-rank">5</div>
-        <div class="wb-trend-body">
-          <div class="wb-trend-title"># 租房改造挑战</div>
-          <div class="wb-trend-meta">抖音 · 播放量 6,500 万 · 家居/收纳</div>
-        </div>
-        <div class="wb-trend-arrow">+72%</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== SCHEDULER ===== -->
-  <div class="wb-panel" id="panel-scheduler">
-    <div class="wb-card">
-      <div class="wb-card-header">
-        <div class="wb-card-title">
-          <svg class="wb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          每日 08:00 自动任务
-        </div>
-        <div class="wb-toggle on" id="masterToggle" onclick="toggleMaster()"></div>
-      </div>
-      <div style="font-size:13px;color:var(--text-secondary);line-height:1.6">
-        所有任务将在每天上午 08:00 自动执行并推送汇总报告。关闭主开关将暂停全部定时任务。
-      </div>
-    </div>
-
-    <div id="cronList">
-      <div class="wb-cron-row">
-        <div class="wb-cron-time">08:00</div>
-        <div class="wb-cron-body">
-          <div class="wb-cron-name">电商资讯抓取</div>
-          <div class="wb-cron-desc">淘宝/京东/拼多多热搜、行业报告、竞品动态、价格监控</div>
-        </div>
-        <div class="wb-toggle on" onclick="this.classList.toggle('on')"></div>
-      </div>
-      <div class="wb-cron-row">
-        <div class="wb-cron-time">08:02</div>
-        <div class="wb-cron-body">
-          <div class="wb-cron-name">股票资讯聚合</div>
-          <div class="wb-cron-desc">A股/港股/美股盘前要点、北向资金、板块资金流向、机构研报</div>
-        </div>
-        <div class="wb-toggle on" onclick="this.classList.toggle('on')"></div>
-      </div>
-      <div class="wb-cron-row">
-        <div class="wb-cron-time">08:04</div>
-        <div class="wb-cron-body">
-          <div class="wb-cron-name">科技动态追踪</div>
-          <div class="wb-cron-desc">36氪/虎嗅/TechCrunch 头部文章、融资信息、产品发布</div>
-        </div>
-        <div class="wb-toggle on" onclick="this.classList.toggle('on')"></div>
-      </div>
-      <div class="wb-cron-row">
-        <div class="wb-cron-time">08:06</div>
-        <div class="wb-cron-body">
-          <div class="wb-cron-name">新闻联播摘要 & 行业预期</div>
-          <div class="wb-cron-desc">提取前日晚间新闻联播文本，AI 分析政策导向，生成对股票和新兴行业的推测预期</div>
-        </div>
-        <div class="wb-toggle on" onclick="this.classList.toggle('on')"></div>
-      </div>
-      <div class="wb-cron-row">
-        <div class="wb-cron-time">08:08</div>
-        <div class="wb-cron-body">
-          <div class="wb-cron-name">爆款视频话题监控</div>
-          <div class="wb-cron-desc">抖音/快手/B站 热门话题、播放量趋势、关联商品机会</div>
-        </div>
-        <div class="wb-toggle on" onclick="this.classList.toggle('on')"></div>
-      </div>
-      <div class="wb-cron-row">
-        <div class="wb-cron-time">08:10</div>
-        <div class="wb-cron-body">
-          <div class="wb-cron-name">电商选品分析</div>
-          <div class="wb-cron-desc">热搜飙升词、供应链指数、利润率估算、竞争度评分、选品推荐清单</div>
-        </div>
-        <div class="wb-toggle on" onclick="this.classList.toggle('on')"></div>
-      </div>
-      <div class="wb-cron-row" style="border-color:var(--chart-4)">
-        <div class="wb-cron-time">08:12</div>
-        <div class="wb-cron-body">
-          <div class="wb-cron-name" style="color:var(--chart-4)">选题灵感自动采集 ⭐ NEW</div>
-          <div class="wb-cron-desc">自动采集抖音/B站当日爆款视频，逐条分析火爆原因，输出原创创作思路与二创方向</div>
-        </div>
-        <div class="wb-toggle on" onclick="this.classList.toggle('on')"></div>
-      </div>
-      <div class="wb-cron-row" style="border-color:var(--chart-4)">
-        <div class="wb-cron-time">08:14</div>
-        <div class="wb-cron-body">
-          <div class="wb-cron-name" style="color:var(--chart-4)">二创素材库更新 ⭐ NEW</div>
-          <div class="wb-cron-desc">整理可二创的爆款视频清单，标注改编难度、预估流量、推荐切入点</div>
-        </div>
-        <div class="wb-toggle on" onclick="this.classList.toggle('on')"></div>
-      </div>
-    </div>
-
-    <div class="wb-card">
-      <div class="wb-card-header">
-        <div class="wb-card-title">执行日志</div>
-        <button class="wb-btn" onclick="refreshLog()">刷新</button>
-      </div>
-      <div class="wb-log" id="execLog">
-        <div>[08:00:02] ✓ 电商资讯抓取完成 — 24 条</div>
-        <div>[08:02:15] ✓ 股票资讯聚合完成 — 18 条</div>
-        <div>[08:04:08] ✓ 科技动态追踪完成 — 12 条</div>
-        <div>[08:06:33] ✓ 新闻联播摘要完成 — 2 条政策信号</div>
-        <div>[08:08:11] ✓ 爆款视频监控完成 — 4 个潜力话题</div>
-        <div>[08:10:45] ✓ 电商选品分析完成 — 6 条推荐</div>
-        <div>[08:12:22] ✓ 选题灵感采集完成 — 抖音 8 条 / B站 5 条</div>
-        <div>[08:14:18] ✓ 二创素材库更新完成 — 3 条高潜力素材</div>
-        <div style="color:var(--text-quaternary);margin-top:8px">—— 下次执行：明日 08:00 ——</div>
-      </div>
-    </div>
-  </div>
-
-  <div style="height:20px"></div>
 </div>
 
-<!-- Bottom Navigation -->
-<nav class="wb-bnav">
-  <button class="wb-bnav-item active" data-nav="overview" onclick="switchNav(this,'overview')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-    <span>概览</span>
-  </button>
-  <button class="wb-bnav-item" data-nav="fitness" onclick="switchNav(this,'fitness')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/></svg>
-    <span>健身</span>
-  </button>
-  <button class="wb-bnav-item" data-nav="diet" onclick="switchNav(this,'diet')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8a2 2 0 002-2v-7H6v7a2 2 0 002 2z"/><path d="M7 12V7a5 5 0 0110 0v5"/></svg>
-    <span>饮食</span>
-  </button>
-  <button class="wb-bnav-item" data-nav="intel" onclick="switchNav(this,'intel')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.93 19.07l2.83-2.83"/><path d="M16.24 7.76l2.83-2.83"/></svg>
-    <span>资讯</span>
-  </button>
-  <button class="wb-bnav-item" data-nav="topic" onclick="switchNav(this,'topic')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-    <span>选题</span>
-  </button>
-  <button class="wb-bnav-item" data-nav="scheduler" onclick="switchNav(this,'scheduler')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-    <span>定时</span>
-  </button>
-</nav>
+<!-- Main App -->
+<div id="mainApp" style="display:none">
+  <div class="app">
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <h1>饮食计算器</h1>
+        <div class="subtitle" id="dateStr"></div>
+      </div>
+      <button class="btn-icon" onclick="showEditConfirm()" title="修改资料">⚙️</button>
+    </div>
+
+    <!-- Profile Bar -->
+    <div class="profile-bar" id="profileBar"></div>
+
+    <!-- Ring Chart -->
+    <div class="card">
+      <div class="ring-wrap">
+        <div class="ring">
+          <svg width="180" height="180" viewBox="0 0 180 180">
+            <circle class="ring-bg" cx="90" cy="90" r="74"/>
+            <circle class="ring-fill" id="ringFill" cx="90" cy="90" r="74" stroke-dasharray="465" stroke-dashoffset="0"/>
+          </svg>
+          <div class="ring-text">
+            <div class="ring-num" id="ringNum">0</div>
+            <div class="ring-label">已摄入 (kcal)</div>
+            <div class="ring-remain" id="ringRemain">剩余 0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-value" id="statBudget">0</div>
+        <div class="stat-label">每日预算</div>
+      </div>
+      <div class="stat-item pos">
+        <div class="stat-value" id="statEaten">0</div>
+        <div class="stat-label">已吃</div>
+      </div>
+      <div class="stat-item" id="statRemainBox">
+        <div class="stat-value" id="statRemain">0</div>
+        <div class="stat-label">剩余</div>
+      </div>
+    </div>
+
+    <!-- BMR Info -->
+    <div class="card">
+      <div class="card-title">代谢分析</div>
+      <div style="display:flex;justify-content:space-around;text-align:center">
+        <div>
+          <div style="font-size:22px;font-weight:700" id="bmrVal">0</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:4px">基础代谢 (BMR)</div>
+        </div>
+        <div>
+          <div style="font-size:22px;font-weight:700" id="tdeeVal">0</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:4px">每日总消耗 (TDEE)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Food -->
+    <div class="section-title">记录饮食</div>
+    <div class="input-wrap">
+      <input type="text" id="foodName" placeholder="食物名称，如：米饭">
+      <input type="number" id="foodCal" class="input-cal" placeholder="热量">
+      <button class="btn-primary" onclick="addFood()">添加</button>
+    </div>
+
+    <!-- Food List -->
+    <div class="section-title">今日记录</div>
+    <div class="card" id="foodList">
+      <div class="empty-state">今天还没有记录，上方添加第一笔吧</div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Confirm Modal -->
+<div id="editOverlay" class="overlay">
+  <div class="confirm-box">
+    <p>修改资料会重新计算每日热量预算。<br>确定要修改吗？</p>
+    <div class="confirm-btns">
+      <button class="btn-cancel" onclick="hideEditConfirm()">取消</button>
+      <button class="btn-confirm" onclick="doEdit()">确定修改</button>
+    </div>
+  </div>
+</div>
 
 <script>
-  // ===== CLOCK =====
-  function updateClock(){
-    const now=new Date();
-    const pad=n=>String(n).padStart(2,'0');
-    document.getElementById('wbClock').textContent=pad(now.getHours())+':'+pad(now.getMinutes());
-  }
-  updateClock();
-  setInterval(updateClock,30000);
+// ===== Storage =====
+const STORAGE_KEY = 'diet_profile_v1';
+const LOGS_KEY = 'diet_logs_v1';
 
-  // ===== TOAST =====
-  function showToast(msg){
-    const t=document.getElementById('toast');
-    t.textContent=msg;
-    t.classList.add('show');
-    setTimeout(()=>t.classList.remove('show'),2000);
-  }
+function getProfile() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { return null; }
+}
+function setProfile(p) { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); }
 
-  // ===== NAVIGATION =====
-  const titles={overview:'今日概览',fitness:'健身计划',diet:'饮食计划',intel:'资讯中心',topic:'选题灵感',scheduler:'定时任务'};
-  function switchNav(btn,name){
-    document.querySelectorAll('.wb-bnav-item').forEach(b=>b.classList.remove('active'));
-    document.querySelectorAll('.wb-panel').forEach(p=>p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('panel-'+name).classList.add('active');
-    document.getElementById('pageTitle').textContent=titles[name];
-    window.scrollTo({top:0,behavior:'smooth'});
-  }
+function getLogs() {
+  try { return JSON.parse(localStorage.getItem(LOGS_KEY)) || {}; } catch { return {}; }
+}
+function setLogs(logs) { localStorage.setItem(LOGS_KEY, JSON.stringify(logs)); }
 
-  // ===== CHECKBOX =====
-  function toggleCheck(el){
-    el.classList.toggle('done');
-    updateFitnessProgress();
-    updateDietProgress();
-  }
-  function updateFitnessProgress(){
-    const checks=document.querySelectorAll('#panel-fitness .wb-check,#panel-overview .wb-check');
-    const done=document.querySelectorAll('#panel-fitness .wb-check.done,#panel-overview .wb-check.done');
-    const pct=checks.length?Math.round(done.length/checks.length*100):0;
-    const bar=document.getElementById('fitProgress');
-    const label=document.getElementById('fitPct');
-    if(bar)bar.style.width=pct+'%';
-    if(label)label.textContent=pct+'%';
-  }
+function getTodayKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
 
-  // ===== DAY SELECTOR =====
-  const dayDescs=[
-    '今日重点：胸大肌 / 上胸 / 肱三头肌。目标：胸型、厚度、推力。',
-    '今日重点：背阔肌 / 中背 / 肱二头肌。目标：背宽、背形、手臂拉力。',
-    '今日重点：股四头肌 / 臀大肌 / 腘绳肌 / 肩中后束。目标：下肢力量、臀腿线条。',
-    '今日重点：三角肌中后束 / 腹直肌 / 核心。目标：肩宽、体态、核心稳定。',
-    '今日重点：中背 / 下背阔 / 肱二头肌。目标：背厚、细节、拉力强化。'
-  ];
-  const dayCautions=[
-    '<b>今日注意：</b>肩胛后缩下沉，胸部主动发力。避免耸肩推、手臂代偿过多。复合动作休息 75-90 秒，孤立动作 45-60 秒。',
-    '<b>今日注意：</b>沉肩、挺胸，肘向后下方拉。避免耸肩借力、身体乱晃。复合动作休息 75-90 秒，孤立动作 45-60 秒。',
-    '<b>今日注意：</b>膝盖对齐脚尖，核心收紧，臀腿主动发力。避免腰背塌陷、膝内扣、借力甩重量。复合动作休息 75-90 秒，孤立动作 45-60 秒。',
-    '<b>今日注意：</b>手肘微屈，核心收紧，肩膀远离耳朵。避免耸肩甩重量、身体过度借力。肩部动作休息 45-60 秒，核心动作 30-45 秒。',
-    '<b>今日注意：</b>先沉肩，再用肘向后下方拉。避免耸肩、含胸、身体大幅晃动。复合动作休息 75-90 秒，孤立动作 45-60 秒。'
-  ];
-  function selectDay(el,dayIdx){
-    document.querySelectorAll('.wb-day').forEach(d=>d.classList.remove('active'));
-    el.classList.add('active');
-    document.getElementById('dayDesc').textContent=dayDescs[dayIdx];
-    document.getElementById('dayCaution').innerHTML=dayCautions[dayIdx];
-    document.querySelectorAll('.day-exercises').forEach(d=>d.style.display='none');
-    const target=document.querySelector('.day-exercises[data-day="'+dayIdx+'"]');
-    if(target)target.style.display='block';
-    // Update cardio visibility
-    const cardio=document.getElementById('cardioSection');
-    if(cardio)cardio.style.display=(dayIdx===2)?'none':'block';
-  }
+// ===== State =====
+let profile = null;
+let todayFoods = [];
 
-  // ===== WATER =====
-  let waterTotal=1200;
-  function addWater(ml){
-    waterTotal+=ml;
-    const pct=Math.min(Math.round(waterTotal/2500*100),100);
-    document.getElementById('waterBar').style.width=pct+'%';
-    document.getElementById('waterBadge').textContent=waterTotal.toLocaleString()+' / 2,500 ml';
-    const now=new Date();
-    const time=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-    document.getElementById('waterLog').textContent+=' · '+time+' +'+ml+'ml';
-    showToast('已记录 +'+ml+'ml');
+// ===== Init =====
+window.onload = function() {
+  const d = new Date();
+  document.getElementById('dateStr').textContent = d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日';
+  
+  profile = getProfile();
+  if (!profile) {
+    document.getElementById('setupScreen').style.display = 'flex';
+    document.getElementById('mainApp').style.display = 'none';
+  } else {
+    document.getElementById('setupScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    loadToday();
+    renderAll();
   }
+};
 
-  // ===== MASTER TOGGLE =====
-  function toggleMaster(){
-    const master=document.getElementById('masterToggle');
-    master.classList.toggle('on');
-    const isOn=master.classList.contains('on');
-    document.querySelectorAll('#cronList .wb-toggle').forEach(t=>{if(isOn)t.classList.add('on');else t.classList.remove('on');});
-    showToast(isOn?'全部定时任务已开启':'全部定时任务已暂停');
-  }
+// ===== Setup =====
+let selGender = '';
+let selEx = '';
 
-  // ===== REFRESH LOG =====
-  function refreshLog(){
-    const log=document.getElementById('execLog');
-    log.innerHTML='<div style="color:var(--text-quaternary)">正在刷新...</div>';
-    setTimeout(()=>{
-      const t=new Date().toLocaleTimeString('zh-CN',{hour12:false});
-      log.innerHTML='<div>['+t+'] ✓ 手动刷新完成 — 所有任务状态正常</div><div style="color:var(--text-quaternary);margin-top:8px">—— 下次执行：明日 08:00 ——</div>';
-      showToast('日志已刷新');
-    },600);
-  }
+function selectGender(el) {
+  document.querySelectorAll('[data-gender]').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selGender = el.dataset.gender;
+}
+function selectEx(el) {
+  document.querySelectorAll('[data-ex]').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selEx = el.dataset.ex;
+}
 
-  // ===== INTEL FILTER =====
-  function filterIntel(btn,cat){
-    document.querySelectorAll('#intelChips .wb-chip').forEach(c=>c.classList.remove('active'));
-    btn.classList.add('active');
-    document.querySelectorAll('#intelContent .wb-card, #intelContent .wb-sec-hd, .wb-intel-header').forEach(el=>{
-      const c=el.dataset.cat||'policy';
-      if(el.classList.contains('wb-intel-header')){
-        el.style.display=(cat==='all'||c===cat)?'flex':'none';
-      } else {
-        el.style.display=(cat==='all'||c===cat)?'':'none';
-      }
-    });
-  }
-
-  // ===== INTEL SECTION REFRESH =====
-  function refreshSection(type){
-    showToast('正在刷新'+type+'...');
-    setTimeout(()=>{
-      showToast(type+'已更新');
-    },800);
-  }
-
-  // ===== TOPIC FILTER =====
-  function filterTopic(btn,platform){
-    document.querySelectorAll('#panel-topic .wb-chips .wb-chip').forEach(c=>c.classList.remove('active'));
-    btn.classList.add('active');
-    document.querySelectorAll('.wb-topic-card').forEach(card=>{
-      card.style.display=(platform==='all'||card.dataset.platform===platform)?'':'none';
-    });
-  }
-
-  // ===== DIET CALCULATOR (TAN CHENGYI METHOD) =====
-  const COEFS={
-    male:{'2-3':[2.2,1.4,0.8],'4-5':[2.5,1.6,0.9],'6-7':[3.0,1.7,1.0],'8-9':[3.5,1.8,1.0]},
-    female:{'2-3':[2.0,1.4,1.0],'4-5':[2.2,1.6,1.0],'6-7':[2.5,1.7,1.1],'8-9':[3.0,1.8,1.1]}
+function saveProfile() {
+  const weight = parseFloat(document.getElementById('sWeight').value);
+  const age = parseInt(document.getElementById('sAge').value);
+  
+  if (!selGender) { alert('请选择性别'); return; }
+  if (!weight || weight < 20 || weight > 300) { alert('请输入有效体重'); return; }
+  if (!age || age < 10 || age > 120) { alert('请输入有效年龄'); return; }
+  if (selEx === '') { alert('请选择每周运动天数'); return; }
+  
+  profile = {
+    gender: selGender,
+    weight: weight,
+    age: age,
+    exerciseDays: parseInt(selEx),
+    createdAt: new Date().toISOString()
   };
+  setProfile(profile);
+  
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  loadToday();
+  renderAll();
+}
 
-  // Food macros per 100g
-  const FOODS={
-    oats:{carbs:66,protein:17,fat:7},
-    egg:{carbs:1,protein:13,fat:11}, // per 100g, 3 eggs ~150g
-    blueberry:{carbs:14,protein:1,fat:0},
-    seeds:{carbs:15,protein:30,fat:50},
-    rice:{carbs:78,protein:7,fat:1}, // raw
-    whiteMeat:{carbs:0,protein:20,fat:2}, // avg
-    oil:{carbs:0,protein:0,fat:100},
-    potato:{carbs:20,protein:2,fat:0},
-    beef:{carbs:0,protein:24,fat:8},
-    nuts:{carbs:20,protein:15,fat:60}
-  };
-
-  let currentTargets={carbs:0,protein:0,fat:0,kcal:0};
-  let currentEaten={carbs:0,protein:0,fat:0};
-
-  function calculateDiet(){
-    const weight=parseFloat(document.getElementById('calcWeight').value)||72;
-    const age=parseFloat(document.getElementById('calcAge').value)||25;
-    const gender=document.getElementById('calcGender').value;
-    const hours=document.getElementById('calcHours').value;
-    const coef=COEFS[gender][hours];
-
-    // Age adjustment: slightly reduce base if older
-    let ageFactor=1;
-    if(age>35)ageFactor=0.95;
-    if(age>45)ageFactor=0.9;
-
-    const carbs=Math.round(weight*coef[0]*ageFactor);
-    const protein=Math.round(weight*coef[1]*ageFactor);
-    const fat=Math.round(weight*coef[2]*ageFactor);
-    const kcal=Math.round(carbs*4+protein*4+fat*9);
-
-    currentTargets={carbs,protein,fat,kcal};
-
-    // Calculate meal portions based on macro distribution
-    // Breakfast: ~25% carbs, ~30% protein, ~25% fat
-    // Lunch: ~40% carbs, ~35% protein, ~40% fat
-    // Dinner: ~35% carbs, ~35% protein, ~35% fat
-    // Nuts 20g not counted in fat total
-
-    const bfCarbs=Math.round(carbs*0.25);
-    const bfProtein=Math.round(protein*0.30);
-    const bfFat=Math.round(fat*0.25);
-
-    const lnCarbs=Math.round(carbs*0.40);
-    const lnProtein=Math.round(protein*0.35);
-    const lnFat=Math.round(fat*0.40);
-
-    const dnCarbs=Math.round(carbs*0.35);
-    const dnProtein=Math.round(protein*0.35);
-    const dnFat=Math.round(fat*0.35);
-
-    // Calculate portions
-    // Breakfast: oats + 3 eggs + blueberry + seeds
-    // Eggs: 3 eggs = ~150g total, ~19.5g protein, ~16.5g fat
-    const eggProtein=19.5, eggFat=16.5;
-    const remainingBfProtein=Math.max(bfProtein-eggProtein,20);
-    const remainingBfFat=Math.max(bfFat-eggFat,5);
-
-    const oatsG=Math.round(bfCarbs/0.66);
-    const seedsG=Math.round(remainingBfFat/0.50);
-    const blueberryG=Math.round(Math.min(bfCarbs*0.1/0.14,100));
-
-    // Lunch: rice + white meat + oil + veg
-    const riceG=Math.round(lnCarbs/0.78);
-    const meatG=Math.round(lnProtein/0.20);
-    const oilLunchG=Math.round(lnFat/1.0);
-
-    // Dinner: potato + beef + oil + nuts(20g) + veg
-    // Nuts 20g = ~12g fat (not counted)
-    const potatoG=Math.round(dnCarbs/0.20);
-    const beefG=Math.round(dnProtein/0.24);
-    const oilDinnerG=Math.round(Math.max(dnFat-12,5));
-
-    // Show result
-    document.getElementById('resCarbs').textContent=carbs;
-    document.getElementById('resProtein').textContent=protein;
-    document.getElementById('resFat').textContent=fat;
-    document.getElementById('resKcal').textContent='约 '+kcal+' kcal · 体重 '+weight+'kg · 年龄 '+age+'岁';
-    document.getElementById('calcResult').classList.add('show');
-
-    // Update meal cards
-    document.getElementById('bfOats').textContent=oatsG;
-    document.getElementById('bfBlueberry').textContent=blueberryG;
-    document.getElementById('bfSeeds').textContent=seedsG;
-    document.getElementById('lnRice').textContent=riceG;
-    document.getElementById('lnMeat').textContent=meatG;
-    document.getElementById('lnOil').textContent=oilLunchG;
-    document.getElementById('dnPotato').textContent=potatoG;
-    document.getElementById('dnBeef').textContent=beefG;
-    document.getElementById('dnOil').textContent=oilDinnerG;
-
-    // Update tracking bars
-    updateDietTrackUI();
-
-    // Update overview
-    document.getElementById('overviewDietBadge').textContent='目标 '+kcal+' kcal';
-    document.getElementById('ovProtein').textContent=protein+'g';
-    document.getElementById('ovCarbs').textContent=carbs+'g';
-    document.getElementById('ovFat').textContent=fat+'g';
-
-    showToast('饮食计划已生成');
-    window.scrollTo({top:document.getElementById('calcResult').offsetTop-80,behavior:'smooth'});
+// ===== Calculation =====
+function calcBMR() {
+  if (!profile) return 0;
+  // Mifflin-St Jeor
+  if (profile.gender === 'male') {
+    return 10 * profile.weight + 6.25 * 170 - 5 * profile.age + 5; // 默认身高170，可扩展
+  } else {
+    return 10 * profile.weight + 6.25 * 160 - 5 * profile.age - 161; // 默认身高160
   }
+}
 
-  function updateDietTrackUI(){
-    const t=currentTargets;
-    if(!t.carbs)return;
-    const e=currentEaten;
-    document.getElementById('dietTrackBadge').textContent='已摄入 '+Math.round(e.carbs*4+e.protein*4+e.fat*9)+' / '+t.kcal+' kcal';
-    document.getElementById('trackProtein').textContent=Math.round(e.protein)+' / '+t.protein+'g';
-    document.getElementById('trackCarbs').textContent=Math.round(e.carbs)+' / '+t.carbs+'g';
-    document.getElementById('trackFat').textContent=Math.round(e.fat)+' / '+t.fat+'g';
-    document.getElementById('barProtein').style.width=Math.min(e.protein/t.protein*100,100)+'%';
-    document.getElementById('barCarbs').style.width=Math.min(e.carbs/t.carbs*100,100)+'%';
-    document.getElementById('barFat').style.width=Math.min(e.fat/t.fat*100,100)+'%';
-    const pct=Math.min(Math.round((e.carbs+e.protein+e.fat)/(t.carbs+t.protein+t.fat)*100),100);
-    document.getElementById('dietCircle').setAttribute('stroke-dasharray',pct+', 100');
-    document.getElementById('dietCirclePct').textContent=pct+'%';
-  }
+function calcTDEE() {
+  const bmr = calcBMR();
+  const ex = profile.exerciseDays;
+  let mult = 1.2;
+  if (ex === 0) mult = 1.2;
+  else if (ex <= 2) mult = 1.375;
+  else if (ex <= 4) mult = 1.55;
+  else if (ex <= 6) mult = 1.725;
+  else mult = 1.9;
+  return Math.round(bmr * mult);
+}
 
-  function updateDietProgress(){
-    const dietChecks=document.querySelectorAll('#panel-diet .wb-check.done');
-    const t=currentTargets;
-    if(!t.carbs)return;
-    const mealsEaten=dietChecks.length;
-    currentEaten={
-      carbs:t.carbs*(mealsEaten/3),
-      protein:t.protein*(mealsEaten/3),
-      fat:t.fat*(mealsEaten/3)
-    };
-    updateDietTrackUI();
-  }
+// ===== Today Logs =====
+function loadToday() {
+  const logs = getLogs();
+  const key = getTodayKey();
+  todayFoods = logs[key] || [];
+}
 
-  // ===== BODY RECORD =====
-  let bodyRecords=[];
-  function saveBodyRecord(){
-    const rec={
-      weight:document.getElementById('recWeight').value,
-      chest:document.getElementById('recChest').value,
-      waist:document.getElementById('recWaist').value,
-      hips:document.getElementById('recHips').value,
-      arms:document.getElementById('recArms').value,
-      thighs:document.getElementById('recThighs').value,
-      date:new Date().toLocaleDateString('zh-CN')
-    };
-    if(!rec.weight){showToast('请输入体重');return;}
-    bodyRecords.push(rec);
-    // Update display
-    document.getElementById('histWeight').textContent=rec.weight;
-    document.getElementById('histWaist').textContent=rec.waist||'--';
-    document.getElementById('histHips').textContent=rec.hips||'--';
-    const log=document.getElementById('recordLog');
-    log.innerHTML=bodyRecords.slice(-3).map(r=>'<div>'+r.date+' · 体重 '+r.weight+'kg'+(r.waist?' · 腰围 '+r.waist+'cm':'')+'</div>').join('');
-    showToast('记录已保存');
-  }
+function saveToday() {
+  const logs = getLogs();
+  logs[getTodayKey()] = todayFoods;
+  setLogs(logs);
+}
 
-  // Init
-  window.addEventListener('load',()=>{
-    calculateDiet();
-    updateFitnessProgress();
+function addFood() {
+  const name = document.getElementById('foodName').value.trim();
+  const cal = parseInt(document.getElementById('foodCal').value);
+  if (!name) { alert('请输入食物名称'); return; }
+  if (!cal || cal <= 0) { alert('请输入热量'); return; }
+  
+  todayFoods.push({
+    name: name,
+    calories: cal,
+    time: new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'})
   });
+  saveToday();
+  renderAll();
+  
+  document.getElementById('foodName').value = '';
+  document.getElementById('foodCal').value = '';
+}
+
+function removeFood(idx) {
+  todayFoods.splice(idx, 1);
+  saveToday();
+  renderAll();
+}
+
+// ===== Render =====
+function renderAll() {
+  if (!profile) return;
+  
+  const bmr = Math.round(calcBMR());
+  const tdee = calcTDEE();
+  const eaten = todayFoods.reduce((s, f) => s + f.calories, 0);
+  const remain = tdee - eaten;
+  
+  // Profile bar
+  const gText = profile.gender === 'male' ? '男' : '女';
+  document.getElementById('profileBar').innerHTML = 
+    `体重 <span>${profile.weight}kg</span> · 年龄 <span>${profile.age}</span> · ${gText} · 周运动 <span>${profile.exerciseDays}天</span>`;
+  
+  // Ring
+  const totalLen = 465;
+  let pct = eaten / tdee;
+  if (pct > 1) pct = 1;
+  document.getElementById('ringFill').style.strokeDashoffset = totalLen * (1 - pct);
+  document.getElementById('ringNum').textContent = eaten;
+  document.getElementById('ringRemain').textContent = remain >= 0 ? `剩余 ${remain}` : `超出 ${Math.abs(remain)}`;
+  document.getElementById('ringRemain').style.color = remain >= 0 ? 'var(--accent)' : 'var(--danger)';
+  document.getElementById('ringFill').style.stroke = remain >= 0 ? 'var(--accent)' : 'var(--danger)';
+  
+  // Stats
+  document.getElementById('statBudget').textContent = tdee;
+  document.getElementById('statEaten').textContent = eaten;
+  document.getElementById('statRemain').textContent = remain;
+  const remainBox = document.getElementById('statRemainBox');
+  remainBox.className = 'stat-item' + (remain < 0 ? ' danger' : remain < 300 ? ' warn' : ' pos');
+  
+  // BMR
+  document.getElementById('bmrVal').textContent = bmr;
+  document.getElementById('tdeeVal').textContent = tdee;
+  
+  // Food list
+  const listEl = document.getElementById('foodList');
+  if (todayFoods.length === 0) {
+    listEl.innerHTML = '<div class="empty-state">今天还没有记录，上方添加第一笔吧</div>';
+  } else {
+    listEl.innerHTML = todayFoods.map((f, i) => `
+      <div class="food-item">
+        <div>
+          <div class="food-name">${escapeHtml(f.name)}</div>
+          <div class="food-time">${f.time}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="food-cal">${f.calories} kcal</div>
+          <button class="food-delete" onclick="removeFood(${i})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function escapeHtml(t) {
+  return t.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;","'":"&#39;"}[c]));
+}
+
+// ===== Edit Profile =====
+function showEditConfirm() {
+  document.getElementById('editOverlay').classList.add('show');
+}
+function hideEditConfirm() {
+  document.getElementById('editOverlay').classList.remove('show');
+}
+function doEdit() {
+  hideEditConfirm();
+  // Clear profile and show setup
+  localStorage.removeItem(STORAGE_KEY);
+  // Keep logs
+  location.reload();
+}
+
+// Enter to add
+['foodName','foodCal'].forEach(id => {
+  document.getElementById(id)?.addEventListener('keypress', e => {
+    if (e.key === 'Enter') addFood();
+  });
+});
 </script>
 </body>
 </html>
